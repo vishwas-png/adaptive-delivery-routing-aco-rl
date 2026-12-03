@@ -1,0 +1,10 @@
+setting,method,cost_mean,cost_std,gap_mean_pct,gap_max_pct,runtime_mean_s
+small_8_stops,NN,66.678,7.372,9.429,28.09,0.0
+small_8_stops,NN + 2-opt,62.197,8.001,1.65,6.453,0.0
+small_8_stops,ACO,61.213,7.645,0.072,0.659,0.148
+small_8_stops,ACO + 2-opt,61.178,7.706,0.0,0.0,0.148
+small_8_stops,Q-learning,61.178,7.706,0.0,0.0,1.282
+medium_20_stops,NN,109.658,14.626,,,0.0
+medium_20_stops,NN + 2-opt,98.155,9.235,,,0.0
+medium_20_stops,ACO,95.868,8.532,,,0.367
+medium_20_stops,ACO + 2-opt,95.079,7.564,,,0.367

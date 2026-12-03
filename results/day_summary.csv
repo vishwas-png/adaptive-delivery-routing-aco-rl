@@ -1,0 +1,11 @@
+setting,policy,drive_mean,drive_std,saved_mean,saved_std,times_best,worse_than_never,replan_s_mean
+15_stops,never_replan,102.492,18.701,0.0,0.0,14,0,0.0
+15_stops,always_nn_2opt,102.418,17.671,0.074,6.646,19,7,0.001
+15_stops,always_aco_warm,101.473,16.888,1.019,7.808,16,8,1.423
+15_stops,always_aco_cold,101.591,17.615,0.901,7.346,16,9,1.461
+15_stops,best_of_all,100.285,18.345,2.207,4.084,24,2,2.927
+25_stops,never_replan,154.304,18.198,0.0,0.0,11,0,0.0
+25_stops,always_nn_2opt,157.682,23.107,-3.378,9.02,12,15,0.003
+25_stops,always_aco_warm,154.224,16.219,0.08,9.214,14,10,2.644
+25_stops,always_aco_cold,153.755,15.675,0.549,7.787,15,11,2.495
+25_stops,best_of_all,152.34,18.459,1.964,2.607,23,1,5.054

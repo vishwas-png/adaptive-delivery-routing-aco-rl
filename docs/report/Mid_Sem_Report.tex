@@ -1,0 +1,1044 @@
+% =====================================================================
+%  B.Tech Project-II Mid-Semester Report (NSUT, ECE format)
+%  "Adaptive Route Planning for Dynamic Delivery Systems Using
+%   Ant Colony Optimization and Reinforcement Learning"
+%
+%  Build:  tectonic Mid_Sem_Report.tex      (or upload this folder to Overleaf)
+%  Fill in the placeholders in the block below before submission.
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------------- PLACEHOLDERS: EDIT THESE --------------------------
+\newcommand{\ProjectTitle}{Adaptive Route Planning for Dynamic Delivery Systems Using Ant Colony Optimization and Reinforcement Learning}
+\newcommand{\StudentOne}{[Student Name 1] ([Roll No.])}
+\newcommand{\StudentTwo}{[Student Name 2] ([Roll No.])}
+\newcommand{\StudentThree}{[Student Name 3] ([Roll No.])}
+\newcommand{\StudentFour}{[Student Name 4] ([Roll No.])}
+\newcommand{\GuideName}{[Name of Supervisor]}
+\newcommand{\GuideDesignation}{[Designation]}
+\newcommand{\Branch}{Electronics \& Communication Engineering}
+\newcommand{\SubmissionMonth}{September 2026}
+% --------------------------------------------------------------------
+
+% ---------------- Page layout: NSUT rules ---------------------------
+\usepackage[a4paper,left=1.5in,right=1in,top=1in,bottom=1in]{geometry}
+\usepackage{newtxtext,newtxmath}          % Times Roman text + math
+\usepackage[T1]{fontenc}
+\renewcommand{\ttdefault}{lmtt}          % code font with plain (unslashed) zeros
+\usepackage{setspace}\onehalfspacing
+\usepackage{graphicx}\graphicspath{{figures/}}
+\usepackage{amsmath}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{float}
+\usepackage[section]{placeins}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{12pt}\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\usepackage[labelfont=bf,labelsep=period,font=normalsize]{caption}
+\captionsetup[table]{position=above,skip=6pt}
+\captionsetup[figure]{position=below,skip=6pt}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{enumitem}\setlist{itemsep=2pt,topsep=4pt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+% Sequential Arabic numbering for equations, figures, tables (Eq. (1), Fig. 1, Table 1)
+\counterwithout{equation}{chapter}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+
+% Headings 14 pt (text 12 pt)
+\titleformat{\chapter}[display]{\normalfont\fontsize{14}{18}\selectfont\bfseries\centering}
+  {CHAPTER \thechapter}{4pt}{\fontsize{14}{18}\selectfont\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-24pt}{16pt}   % chapter titles start at the 1" top margin
+\titleformat{\section}{\normalfont\fontsize{14}{17}\selectfont\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\fontsize{12}{15}\selectfont\bfseries}{\thesubsection}{0.6em}{}
+
+% Contents / lists titles
+\renewcommand{\contentsname}{CONTENTS}
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\renewcommand{\bibname}{REFERENCES}
+\renewcommand{\cftchappresnum}{Chapter }
+\setlength{\cftchapnumwidth}{5.5em}
+\renewcommand{\cftfigpresnum}{Fig. }
+\setlength{\cftfignumwidth}{4em}
+\renewcommand{\cfttabpresnum}{Table }
+\setlength{\cfttabnumwidth}{4.5em}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cfttoctitlefont}{\hfill\fontsize{14}{17}\selectfont\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill\null}
+\renewcommand{\cftloftitlefont}{\hfill\fontsize{14}{17}\selectfont\bfseries}
+\renewcommand{\cftafterloftitle}{\hfill\null}
+\renewcommand{\cftlottitlefont}{\hfill\fontsize{14}{17}\selectfont\bfseries}
+\renewcommand{\cftafterlottitle}{\hfill\null}
+% list titles start at the 1" top margin like every other heading
+\setlength{\cftbeforetoctitleskip}{-20pt}\setlength{\cftaftertoctitleskip}{16pt}
+\setlength{\cftbeforeloftitleskip}{-20pt}\setlength{\cftafterloftitleskip}{16pt}
+\setlength{\cftbeforelottitleskip}{-20pt}\setlength{\cftafterlottitleskip}{16pt}
+
+\renewcommand{\eqref}[1]{Eq.~(\ref{#1})}
+\newcommand{\figref}[1]{Fig.~\ref{#1}}
+\newcommand{\tabref}[1]{Table~\ref{#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+% =====================================================================
+%  1. FIRST PAGE (given format)
+% =====================================================================
+\begin{titlepage}
+\centering
+\setstretch{1.15}
+\vspace*{0.2cm}
+{\fontsize{16}{20}\selectfont\bfseries B.TECH. PROJECT ON\par}
+\vspace{0.7cm}
+{\fontsize{20}{26}\selectfont \ProjectTitle\par}
+\vspace{1.0cm}
+{\normalsize Submitted By\par}
+\vspace{0.2cm}
+{\normalsize \StudentOne\\ \StudentTwo\\ \StudentThree\\ \StudentFour\par}
+\vspace{0.7cm}
+{\normalsize Under the Guidance of\par}
+\vspace{0.2cm}
+{\normalsize \GuideName\par}
+\vspace{0.8cm}
+{\normalsize Project-II in partial fulfillment of requirement for the award of\\
+B.Tech. in\\ \Branch\par}
+\vspace{0.6cm}
+\includegraphics[width=3.6cm]{../nsut_logo.png}\par
+\vspace{0.6cm}
+{\normalsize Department of \Branch\\
+NETAJI SUBHAS UNIVERSITY OF TECHNOLOGY\\
+NEW DELHI-110078\\
+\SubmissionMonth\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+% =====================================================================
+%  2. CERTIFICATE
+% =====================================================================
+\chapter*{CERTIFICATE}
+\addcontentsline{toc}{chapter}{Certificate}
+\begin{spacing}{1.8}
+Certified that \StudentOne, \StudentTwo, \StudentThree{} and \StudentFour{} have carried out their project work presented in this project entitled ``\ProjectTitle'' for the award of Bachelor of Technology, Department of Electronics and Communication, Netaji Subhas University of Technology, New Delhi, under my/our supervision. The project embodies results of original work, and studies are carried out by the students themselves and the contents of the project do not form the basis for the award of any other degree to the candidates or to anybody else from this or any other University/Institution.
+\end{spacing}
+\vspace{2.5cm}
+\noindent
+\begin{tabular}{@{}p{0.5\linewidth}p{0.45\linewidth}@{}}
+Signature & Signature\\[4pt]
+(\GuideName) & ([Name of Co-Supervisor, if any])\\
+(\GuideDesignation) & ([Designation])\\
+(Department of ECE, NSUT) & ([Address])\\
+\end{tabular}
+
+\vspace{1.5cm}
+\noindent Date:
+
+% =====================================================================
+%  3. ACKNOWLEDGEMENT
+% =====================================================================
+\chapter*{ACKNOWLEDGEMENT}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+\begin{spacing}{1.8}
+We would like to express our gratitude and appreciation to all those who made it possible to complete this stage of the project. Special thanks to our project supervisor \GuideName, whose help, stimulating suggestions and encouragement guided our project work. We also sincerely thank our colleagues for the time spent proofreading and correcting our mistakes, and the Department of Electronics and Communication Engineering, NSUT, for providing the opportunity and resources to carry out this work.
+\end{spacing}
+\vspace{2cm}
+\noindent
+\begin{tabular}{@{}p{0.5\linewidth}p{0.45\linewidth}@{}}
+(Sign of student) & (Sign of student)\\
+\StudentOne & \StudentTwo\\[1.2cm]
+(Sign of student) & (Sign of student)\\
+\StudentThree & \StudentFour\\
+\end{tabular}
+
+% =====================================================================
+%  4. PLAGIARISM REPORT (to be attached)
+% =====================================================================
+\chapter*{PLAGIARISM REPORT}
+\addcontentsline{toc}{chapter}{Plagiarism Report}
+\begin{center}
+\fbox{\parbox{0.85\linewidth}{\centering\vspace{0.6cm}
+Attach here the plagiarism report of this document\\
+(similarity index less than 20\%),\\
+generated from an authenticated software\\
+(e.g., Turnitin / iThenticate / Drillbit as provided by the University).
+\vspace{0.6cm}}}
+\end{center}
+
+% =====================================================================
+%  5. ABSTRACT
+% =====================================================================
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{Abstract}
+Last-mile delivery vehicles must visit many customers in a single round, while traffic conditions and customer orders change during the day. A route planned in the morning can therefore become inefficient within hours. This project studies \emph{adaptive} route planning for such dynamic delivery systems using Ant Colony Optimization (ACO) and Reinforcement Learning (RL). This mid-semester report covers Stages 1--5 of an eight-stage plan. A reproducible simulation environment was developed in which a synthetic road network with traffic factors is converted into a travel-time matrix using Dijkstra's algorithm, and the delivery problem is modelled as a Travelling Salesman Problem (TSP). Classical baselines (Nearest-Neighbour and 2-opt) and an exact Held--Karp reference were implemented, followed by an Ant System variant of ACO with elitist reinforcement and a tabular Q-learning agent. A dynamic layer introduces two mid-route events, a localised traffic spike and a new customer order, after which the remaining route is re-planned from the vehicle's current position using six strategies, including ACO warm-started from the pheromone learned before the event. Over ten simulated cities, on 8-stop instances ACO was on average 0.07\% above the optimum compared with 9.43\% for Nearest-Neighbour, and Q-learning reached the optimum in all cases after sufficient training; on 20-stop instances ACO reduced mean route time from 109.66 to 95.87 minutes. In the dynamic scenarios every re-planning strategy reduced total time relative to not re-planning, with warm-started ACO giving the largest mean saving (5.61 and 4.70 minutes on 15- and 25-stop instances). All data are simulated and the dynamic comparisons are preliminary. The remaining stages will integrate RL with ACO, scale the learning component, and strengthen the experimental evaluation.
+
+\vspace{0.4cm}
+\noindent\textbf{Keywords:} Ant Colony Optimization, Reinforcement Learning, Q-learning, Dynamic Vehicle Routing, Travelling Salesman Problem, Re-planning.
+
+% =====================================================================
+%  6--8. CONTENTS, FIGURES, TABLES, SYMBOLS
+% =====================================================================
+\clearpage
+\tableofcontents
+\clearpage
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\clearpage
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+
+\chapter*{LIST OF SYMBOLS AND ABBREVIATIONS}
+\addcontentsline{toc}{chapter}{List of Symbols and Abbreviations}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.2\linewidth}p{0.7\linewidth}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\
+\midrule
+$G=(V,E)$ & Road network graph (intersections $V$, road segments $E$)\\
+$\ell_{uv}$, $\kappa_{uv}$ & Length (km) and traffic factor of road segment $(u,v)$\\
+$t_{uv}$ & Travel time (minutes) on road segment $(u,v)$\\
+$d_{ij}$ & Shortest travel time between locations $i$ and $j$ (cost matrix entry)\\
+$n$ & Number of delivery stops (location 0 is the depot)\\
+$\pi$ & A route (visiting order of the stops)\\
+$C(\pi)$, $C^{*}$ & Cost of route $\pi$; optimal route cost\\
+$\tau_{ij}$ & Pheromone on the leg $i\rightarrow j$\\
+$\eta_{ij}$ & Heuristic desirability of leg $i\rightarrow j$ ($=1/d_{ij}$)\\
+$\alpha,\ \beta$ & Weights of pheromone and heuristic in ACO\\
+$\rho$ & Pheromone evaporation rate\\
+$s,\ a,\ r$ & RL state, action, reward\\
+$Q(s,a)$ & Action-value (Q-value) of action $a$ in state $s$\\
+$\alpha_{Q},\ \gamma,\ \varepsilon$ & Learning rate, discount factor, exploration rate (Q-learning)\\
+$\lambda$ & Pheromone reset strength for warm-started re-planning\\
+\midrule
+ACO & Ant Colony Optimization\\
+AS & Ant System\\
+DQN & Deep Q-Network\\
+DVRP & Dynamic Vehicle Routing Problem\\
+MDP & Markov Decision Process\\
+NN & Nearest-Neighbour heuristic\\
+RL & Reinforcement Learning\\
+TSP & Travelling Salesman Problem\\
+VRP & Vehicle Routing Problem\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\pagenumbering{arabic}
+
+% =====================================================================
+%  CHAPTER 1: INTRODUCTION
+% =====================================================================
+\chapter{Introduction}
+
+\section{General}
+Deliveries from e-commerce, food and grocery platforms have made \emph{last-mile logistics} one of the most frequently solved optimisation problems in everyday life. A single delivery vehicle typically leaves a depot with a set of parcels, visits every customer, and returns. The order in which customers are visited determines the total travel time, fuel use and the punctuality of deliveries. Choosing this order is the Vehicle Routing Problem (VRP) introduced by Dantzig and Ramser~\cite{dantzig1959}; in its single-vehicle form it is the Travelling Salesman Problem (TSP).
+
+\section{Background and Motivation}
+Classical road navigation relies on shortest-path algorithms such as Dijkstra's algorithm~\cite{dijkstra1959}, which answer the question \emph{``what is the fastest way from point A to point B?''}. A delivery vehicle must answer a different question: \emph{``in what order should many points be visited?''}. The number of possible orders grows factorially with the number of stops ($15! \approx 1.3\times10^{12}$), so exhaustive search is infeasible and heuristic and metaheuristic methods are used in practice~\cite{toth2014}.
+
+Real delivery operations are also \emph{dynamic}~\cite{pillac2013,psaraftis1988}: traffic jams appear, roads slow down, and new orders arrive while vehicles are already on the road. A plan that was good at the start of the day may become poor after such an event. This motivates methods that can \emph{adapt} a plan quickly when the environment changes. Ant Colony Optimization (ACO)~\cite{dorigo1996,dorigo1997} is attractive here because it keeps an explicit memory (pheromone) of good route segments that can be reused after a change, and Reinforcement Learning (RL)~\cite{sutton2018} is attractive because it learns decision policies from experience.
+
+\section{Problem Statement}
+Given a road network with time-varying travel conditions, a depot and a set of delivery stops, find a visiting order that minimises total travel time, and \emph{re-plan} the remaining route from the vehicle's current position when (i) the travel time on part of the network increases suddenly, or (ii) a new delivery request arrives during execution. The project investigates how ACO and RL can be used for this purpose and how they compare with classical heuristics.
+
+\section{Objectives}
+\begin{enumerate}
+  \item Build a reproducible simulation environment of a road network with traffic, a depot and delivery stops, including a shortest-path travel-time model.
+  \item Implement classical baselines (Nearest-Neighbour, 2-opt) and an exact reference solver to measure solution quality.
+  \item Implement Ant Colony Optimization for delivery routing and analyse its convergence.
+  \item Implement a Reinforcement Learning (Q-learning) agent that learns delivery orders, and analyse its training behaviour and scalability.
+  \item Model dynamic events (traffic spike, new order) and implement re-planning strategies from the vehicle's current position, including pheromone warm-starting.
+  \item Evaluate all methods quantitatively over multiple random instances (final semester: integrate RL with ACO into a hybrid adaptive planner).
+\end{enumerate}
+
+\section{Expected Outcomes and Deliverables}
+\begin{itemize}
+  \item A modular, tested Python implementation of the environment, baselines, ACO, Q-learning and dynamic re-planning.
+  \item Quantitative comparisons (route time, optimality gap, time saved by adaptation) over multiple seeded instances.
+  \item Visualisations (routes, convergence, pheromone evolution, training curves, before/after re-planning) and a live demonstration.
+  \item At the end of the semester: a hybrid ACO+RL adaptive planner and a final report.
+\end{itemize}
+
+\section{Scope of the Mid-Semester Work}
+The complete project is divided into eight stages (\tabref{tab:plan}, Chapter~4). This report covers Stages 1--5: problem formulation, the simulation environment, baselines, ACO, and the dynamic re-planning layer together with a small-scale Q-learning prototype. All data are \emph{simulated}; results involving RL and dynamic re-planning are \emph{preliminary}.
+
+\section{Organisation of the Report}
+Chapter~2 reviews the relevant literature. Chapter~3 presents the mathematical models and methods. Chapter~4 reports and discusses results, contributions, progress against the plan and future work. Chapter~5 concludes the report.
+
+% =====================================================================
+%  CHAPTER 2: LITERATURE REVIEW
+% =====================================================================
+\chapter{Literature Review}
+
+\section{Vehicle Routing and the Travelling Salesman Problem}
+The VRP was formulated by Dantzig and Ramser~\cite{dantzig1959} for dispatching delivery trucks, and has since grown into a large family of problems with capacities, time windows and multiple vehicles~\cite{toth2014}. The single-vehicle case is the TSP, which is NP-hard. Exact dynamic programming by Held and Karp~\cite{heldkarp1962} solves it in $O(n^{2}2^{n})$ time, which is practical only for small instances. Constructive heuristics such as Nearest-Neighbour and local-search improvements such as 2-opt, introduced by Croes~\cite{croes1958}, remain standard fast baselines.
+
+\section{Dynamic Vehicle Routing}
+In a dynamic VRP, part of the input is revealed or changes while the routes are being executed~\cite{psaraftis1988}. Pillac \emph{et al.}~\cite{pillac2013} review dynamic routing and identify two main sources of dynamism, namely new customer requests and changing travel times, and two broad solution approaches, namely periodic or event-driven re-optimisation and continuous adaptation. They highlight that re-optimisation must be fast and should reuse information from the previous solution.
+
+\section{Ant Colony Optimization}
+ACO was introduced as the Ant System (AS) by Dorigo, Maniezzo and Colorni~\cite{dorigo1996}: artificial ants build tours probabilistically using pheromone and a distance heuristic, and pheromone is reinforced on good tours and evaporated over time. Ant Colony System (ACS)~\cite{dorigo1997} added a pseudo-random proportional rule and local pheromone updates, and MAX--MIN Ant System (MMAS)~\cite{stutzle2000} bounded pheromone values to avoid stagnation. A comprehensive treatment is given by Dorigo and St\"utzle~\cite{dorigo2004}. Elitist reinforcement of the best-so-far tour and pheromone lower bounds, both used in this project, originate from this line of work.
+
+\section{ACO for Dynamic Problems}
+Because pheromone is a persistent memory, ACO can be restarted after a change without discarding everything learned. Guntsch and Middendorf~\cite{guntsch2001} studied pheromone modification strategies for the dynamic TSP and showed that partially resetting (equalising) pheromone after a change balances the reuse of old information against the need to explore the changed problem. Montemanni \emph{et al.}~\cite{montemanni2005} applied Ant Colony System to a dynamic VRP with new orders arriving during the day, dividing the day into time slices and transferring pheromone between them.
+
+\section{Reinforcement Learning and RL for Routing}
+Q-learning, introduced by Watkins and Dayan~\cite{watkins1992}, learns action values from interaction without a model of the environment and converges to optimal values in finite Markov decision processes under standard conditions~\cite{sutton2018}. Tabular methods do not scale to large state spaces; Deep Q-Networks (DQN)~\cite{mnih2015} replace the table with a neural network. For routing, Bello \emph{et al.}~\cite{bello2016} trained pointer networks with policy gradients for the TSP, Nazari \emph{et al.}~\cite{nazari2018} extended RL to the VRP, and Kool \emph{et al.}~\cite{kool2019} used attention models to obtain near-optimal solutions on instances with up to 100 nodes. These approaches need significant training and GPU resources.
+
+\section{Combining ACO and Reinforcement Learning}
+The link between ACO and RL was recognised early: Ant-Q by Gambardella and Dorigo~\cite{gambardella1995} updates pheromone-like values using a Q-learning-style rule and led to ACS. This motivates the hybrid planned for the final semester of this project, in which learned values will inform ACO.
+
+\section{Summary of the Literature}
+\tabref{tab:lit} summarises the most relevant works.
+
+
+
+\enlargethispage{2\baselineskip}
+\section{Research Gap and Positioning of this Project}
+The literature offers strong static solvers and several separate ideas for dynamic problems, but a student-scale, reproducible comparison that places classical heuristics, ACO with pheromone warm-starting and RL within the same dynamic delivery simulator is less common. This project is primarily an \emph{implementation and integration study}: it applies established algorithms~\cite{dorigo1996,guntsch2001,watkins1992} within a common, fully reproducible framework and measures when adaptation helps. No claim of algorithmic novelty is made at the mid-semester stage.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of reviewed literature}\label{tab:lit}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}P{2.4cm}LLL@{}}
+\toprule
+\textbf{Work} & \textbf{Approach} & \textbf{Key finding} & \textbf{Limitation / relevance to us}\\
+\midrule
+Croes~\cite{croes1958} & 2-opt local search for TSP & Removing crossings greatly shortens tours & Local optimum only; used as our baseline\\
+Held \& Karp~\cite{heldkarp1962} & Dynamic programming & Exact optimum in $O(n^{2}2^{n})$ & Small $n$ only; our optimality reference\\
+Dorigo \emph{et al.}~\cite{dorigo1996} & Ant System & Pheromone + heuristic find good TSP tours & Stagnation possible; basis of our ACO\\
+Dorigo \& Gambardella~\cite{dorigo1997} & Ant Colony System & Better exploitation, competitive results & Static problems; parameter ideas reused\\
+Guntsch \& Middendorf~\cite{guntsch2001} & Pheromone modification for dynamic TSP & Partial pheromone reset adapts faster & Basis of our warm-start re-planning\\
+Montemanni \emph{et al.}~\cite{montemanni2005} & ACS for dynamic VRP & Pheromone transfer across time slices works & Multi-vehicle, time-slice model; we use event-driven re-planning\\
+Pillac \emph{et al.}~\cite{pillac2013} & Review of dynamic VRP & Classifies dynamism and re-optimisation & Frames our dynamic scenario\\
+Watkins \& Dayan~\cite{watkins1992} & Q-learning & Model-free learning of optimal action values & Tabular form limited to small state spaces\\
+Gambardella \& Dorigo~\cite{gambardella1995} & Ant-Q & Q-learning-style pheromone updates & Motivates our planned ACO+RL hybrid\\
+Nazari \emph{et al.}~\cite{nazari2018}, Kool \emph{et al.}~\cite{kool2019} & Deep RL for VRP/TSP & Near-optimal on large instances & Heavy training/GPU; future direction\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+%  CHAPTER 3: MATHEMATICAL MODELLING AND METHODS
+% =====================================================================
+\chapter{Mathematical Modeling and Experimental Methods}
+
+\section{System Overview}
+\figref{fig:arch} shows the overall methodology. A simulated city (input) is converted into a travel-time matrix; planners compute a visiting order; during execution, dynamic events modify the city, the matrix is recomputed, and the remaining route is re-planned from the vehicle's current position. Outputs are routes, performance metrics and figures.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 4mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=16mm, text width=3.05cm, fill=blue!4, execute at begin node={\hyphenpenalty=10000 }},
+  io/.style={draw, align=center, font=\small, minimum height=16mm, text width=3.05cm, fill=gray!10, execute at begin node={\hyphenpenalty=10000 }},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}]
+\node[io] (in) {\textbf{Input}\\ city, traffic, depot, stops};
+\node[box, right=of in] (env) {\textbf{Environment}\\ Dijkstra gives travel-time matrix $D$};
+\node[box, right=of env] (plan) {\textbf{Planners}\\ NN, 2-opt, ACO, Q-learning};
+\node[box, right=of plan] (exec) {\textbf{Execution}\\ vehicle drives part of the route};
+\node[box, below=8mm of exec] (event) {\textbf{Dynamic events}\\ traffic spike, new order; update $D$};
+\node[box, left=of event] (replan) {\textbf{Re-planning}\\ 6 strategies from current stop};
+\node[io, left=of replan] (out) {\textbf{Output}\\ routes, metrics, figures};
+\draw[arr] (in) -- (env);
+\draw[arr] (env) -- (plan);
+\draw[arr] (plan) -- (exec);
+\draw[arr] (exec) -- (event);
+\draw[arr] (event) -- (replan);
+\draw[arr] (replan) -- (out);
+\draw[arr, dashed] (plan.south) -- node[right, font=\scriptsize, align=left]{pheromone\\(warm start)} (replan.north);
+\end{tikzpicture}
+\caption{Block diagram of the proposed system (Input $\rightarrow$ Processing $\rightarrow$ Output)}\label{fig:arch}
+\end{figure}
+
+The implementation is organised into modules that mirror these blocks (\tabref{tab:modules}); the tools used are listed in \tabref{tab:tools}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Software modules of the implementation}\label{tab:modules}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{4.5cm}L@{}}
+\toprule
+\textbf{Module} & \textbf{Responsibility}\\
+\midrule
+\texttt{environment/city.py} & Synthetic road network, traffic, depot/stops, Dijkstra travel-time matrix, events\\
+\texttt{baseline/} & Nearest-Neighbour, 2-opt, exact Held--Karp reference\\
+\texttt{aco/ant\_colony.py} & Ant System with elitist deposit and warm-start support\\
+\texttt{rl/q\_learning.py} & Tabular Q-learning router\\
+\texttt{simulation/} & Dynamic events and re-planning runner\\
+\texttt{experiments/} & Three experiments producing all reported numbers\\
+\texttt{visualization/plots.py} & All figures\\
+\texttt{tests/}, \texttt{demo.py} & Automated sanity tests; live demonstration\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Tools and libraries used}\label{tab:tools}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{3.2cm}L@{}}
+\toprule
+\textbf{Tool} & \textbf{Use in the project}\\
+\midrule
+Python 3.12 & Implementation language\\
+NumPy~\cite{harris2020} & Matrices (travel time, pheromone, Q-table), random numbers\\
+NetworkX~\cite{hagberg2008} & Road graph and Dijkstra shortest paths\\
+Pandas~\cite{mckinney2010} & Result tables and aggregation\\
+Matplotlib~\cite{hunter2007} & All figures\\
+pytest & Automated sanity tests\\
+Git & Version control\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Road Network and Travel-Time Model}
+The city is an undirected graph $G=(V,E)$ generated from an $8\times8$ grid of intersections (a $10\times10$ grid for the larger dynamic setting). Intersection positions are perturbed randomly by up to $\pm0.25$\,km, and 15\% of road segments are removed at random provided the graph remains connected, producing an irregular but connected network. Each segment $(u,v)$ has a length $\ell_{uv}$ (km) and a traffic factor $\kappa_{uv}\sim\mathcal{U}(1.0,1.3)$. With a free-flow speed $v_{f}=30$\,km/h, the travel time in minutes is
+\begin{equation}\label{eq:traveltime}
+t_{uv} = \frac{\ell_{uv}\,\kappa_{uv}}{v_{f}}\times 60 .
+\end{equation}
+The depot is the intersection closest to the centre, and $n$ delivery stops are sampled uniformly. All randomness is controlled by a seed, so each instance is exactly reproducible.
+
+\section{Shortest Paths and the Cost Matrix}
+Dijkstra's algorithm~\cite{dijkstra1959} is run from the depot and every stop to obtain the shortest travel time between every pair of locations,
+\begin{equation}\label{eq:dij}
+d_{ij} = \min_{P\in\mathcal{P}(i,j)} \sum_{(u,v)\in P} t_{uv},
+\end{equation}
+where $\mathcal{P}(i,j)$ is the set of road paths from location $i$ to location $j$. The resulting $(n+1)\times(n+1)$ matrix $D=[d_{ij}]$ is the only input seen by the planners; the road-level paths are stored for visualisation and for evaluating a fixed path under new traffic. $D$ is recomputed whenever traffic or the set of stops changes. The implementation uses NetworkX~\cite{hagberg2008} and NumPy~\cite{harris2020}.
+
+\section{Problem Formulation}
+With location 0 as the depot, a route is a permutation $\pi=(\pi_{1},\dots,\pi_{n})$ of the stops. Its cost is
+\begin{equation}\label{eq:tsp}
+C(\pi) = d_{0\pi_{1}} + \sum_{k=1}^{n-1} d_{\pi_{k}\pi_{k+1}} + d_{\pi_{n}0},
+\end{equation}
+and the objective is $\min_{\pi} C(\pi)$. For re-planning, the start is the vehicle's current stop instead of the depot, and the end remains the depot. Solution quality relative to the optimum $C^{*}$ is measured by the optimality gap
+\begin{equation}\label{eq:gap}
+\mathrm{Gap} = \frac{C(\pi)-C^{*}}{C^{*}}\times100\% .
+\end{equation}
+
+\section{Baseline Methods}
+\subsection{Nearest-Neighbour}
+Starting from the depot, the next stop is always the closest unvisited one:
+\begin{equation}\label{eq:nn}
+\pi_{k+1} = \arg\min_{j\in U_{k}} d_{\pi_{k} j},
+\end{equation}
+where $U_{k}$ is the set of unvisited stops. Ties are broken by index to keep the result deterministic.
+
+\subsection{2-opt Local Search}
+2-opt~\cite{croes1958} repeatedly selects two legs $(a,b)$ and $(c,d)$ of the route and reverses the segment between them, replacing the two legs by $(a,c)$ and $(b,d)$. The change in cost is
+\begin{equation}\label{eq:2opt}
+\Delta = \big(d_{ac} + d_{bd}\big) - \big(d_{ab} + d_{cd}\big),
+\end{equation}
+and the move is accepted if $\Delta<0$. The procedure stops at a local optimum where no move improves the route. Because $D$ is symmetric, only these four entries change.
+
+\subsection{Exact Reference (Held--Karp)}
+For small instances ($n\le12$), the optimum is computed by the Held--Karp recursion~\cite{heldkarp1962}. Let $g(S,k)$ be the minimum cost of starting at the depot, visiting exactly the stops in $S$ and ending at $k\in S$:
+\begin{equation}\label{eq:hk}
+g(\{k\},k)=d_{0k},\qquad g(S,k)=\min_{m\in S\setminus\{k\}} \big[\,g(S\setminus\{k\},m)+d_{mk}\,\big].
+\end{equation}
+The optimal cost is $C^{*}=\min_{k} [\,g(V_{s},k)+d_{k0}\,]$ with $V_{s}$ the set of all stops. This solver is used \emph{only} as a measuring reference and is not part of the proposed system. Its correctness was verified against brute-force enumeration.
+
+\section{Ant Colony Optimization}
+The ACO implementation follows the Ant System~\cite{dorigo1996} with an elitist deposit. In every iteration, each of $m$ ants constructs a complete route. An ant at location $i$ chooses the next stop $j$ from the unvisited set $U$ with probability
+\begin{equation}\label{eq:acoprob}
+p_{ij} = \frac{\tau_{ij}^{\alpha}\,\eta_{ij}^{\beta}}{\sum_{l\in U}\tau_{il}^{\alpha}\,\eta_{il}^{\beta}},\qquad \eta_{ij}=\frac{1}{d_{ij}} .
+\end{equation}
+After all ants finish, the pheromone is evaporated and reinforced:
+\begin{equation}\label{eq:acoupdate}
+\tau_{ij} \leftarrow (1-\rho)\,\tau_{ij} + \sum_{a=1}^{m}\Delta\tau_{ij}^{a} + e\,\Delta\tau_{ij}^{bs},
+\end{equation}
+\begin{equation}\label{eq:deposit}
+\Delta\tau_{ij}^{a} = \begin{cases} 1/C(\pi^{a}) & \text{if leg } (i,j) \in \pi^{a}\\ 0 & \text{otherwise,}\end{cases}
+\end{equation}
+where $\pi^{a}$ is the route of ant $a$, $\Delta\tau^{bs}$ is the deposit of the best-so-far route and $e$ is the elitist weight. Deposits are applied symmetrically ($\tau_{ij}$ and $\tau_{ji}$). The initial pheromone is uniform,
+\begin{equation}\label{eq:tau0}
+\tau_{0} = \frac{1}{(n+1)\,\hat{L}},
+\end{equation}
+where $\hat{L}$ is a rough route-length estimate (mean travel time from the start multiplied by the number of legs), and a lower bound $\tau_{\min}=10^{-3}\tau_{0}$ prevents any leg from becoming impossible to choose. In the project's terms, $\tau_{ij}$ represents how often good delivery routes drove directly from location $i$ to location $j$, while $\eta_{ij}$ represents the immediate closeness of $j$. The parameters are listed in \tabref{tab:params}.
+
+\section{Reinforcement Learning: Q-learning Formulation}
+The delivery problem is modelled as a Markov Decision Process. The \emph{agent} is the driver; a \emph{state} is $s=(p,M)$, where $p$ is the current position and $M\in\{0,1\}^{n}$ is a bitmask of delivered stops; an \emph{action} $a$ is the next undelivered stop; and an \emph{episode} is one complete delivery round. The reward is the negative travel time of the leg, normalised by the mean non-zero matrix entry $\bar{d}$:
+\begin{equation}\label{eq:reward}
+r = -\frac{d_{p a} + \mathbb{1}[\text{last stop}]\; d_{a0}}{\bar{d}},
+\end{equation}
+so that maximising the return is equivalent to minimising the route time in \eqref{eq:tsp}. The action values are updated by the Q-learning rule~\cite{watkins1992}:
+\begin{equation}\label{eq:qupdate}
+Q(s,a) \leftarrow Q(s,a) + \alpha_{Q}\Big[r + \gamma \max_{a'} Q(s',a') - Q(s,a)\Big].
+\end{equation}
+Actions are selected $\varepsilon$-greedily, with $\varepsilon$ decaying exponentially over the $K$ training episodes:
+\begin{equation}\label{eq:eps}
+\varepsilon_{k} = \varepsilon_{0}\left(\frac{\varepsilon_{\mathrm{end}}}{\varepsilon_{0}}\right)^{k/(K-1)} .
+\end{equation}
+The Q-table is initialised to zero; since all rewards are negative, untried actions are initially preferred (optimistic initialisation), which encourages exploration. $\gamma=1$ is used because episodes always terminate after $n+1$ legs and the objective is total time. The number of states grows exponentially with $n$:
+\begin{equation}\label{eq:states}
+|\mathcal{S}| = (n+1)\,2^{n},
+\end{equation}
+which limits the tabular method to small instances and motivates function approximation (e.g., DQN~\cite{mnih2015}) in later stages.
+
+\section{Dynamic Environment and Re-planning}
+\subsection{Dynamic Events}
+Two events are modelled, representing the two main sources of dynamism identified in~\cite{pillac2013}:
+\begin{itemize}
+  \item \textbf{Traffic spike}: the traffic factor of every road segment whose midpoint lies within $r_{s}=1$\,km of a centre node is multiplied by 3. The centre is placed in the middle of the road path of the vehicle's next leg.
+  \item \textbf{New order}: a new stop is added at a random intersection that is not already a location.
+\end{itemize}
+After each event, the travel-time matrix is recomputed with \eqref{eq:dij}.
+
+\subsection{Re-planning Procedure}
+\figref{fig:flow} shows the procedure simulated for each instance. The vehicle follows the morning ACO plan for a fixed number of stops, both events occur, and the route for the remaining stops plus the new order is re-planned from the current stop. Events are detected only when the vehicle is at a stop (a stated simplification).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 4mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, text width=3.05cm, minimum height=17mm, fill=blue!4, execute at begin node={\hyphenpenalty=10000 }},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}]
+\node[box] (a) {\textbf{1.} Generate seeded city; compute $D_{0}$ (Dijkstra)};
+\node[box, right=of a] (b) {\textbf{2.} Morning plan with ACO (100 iterations); store pheromone};
+\node[box, right=of b] (c) {\textbf{3.} Vehicle drives the first $k$ stops (cost under $D_{0}$)};
+\node[box, right=of c] (d) {\textbf{4.} Traffic spike + new order; recompute $D_{1}$};
+\node[box, below=9mm of a] (e) {\textbf{5.} Re-plan from current stop (6 strategies)};
+\node[box, right=of e] (f) {\textbf{6.} Total cost = driven + remaining (under $D_{1}$); validate};
+\node[box, right=of f] (g) {\textbf{7.} Repeat for 10 seeds; mean $\pm$ std, wins/ties/losses};
+\draw[arr] (a) -- (b);
+\draw[arr] (b) -- (c);
+\draw[arr] (c) -- (d);
+\draw[arr] (d.south) -- ++(0,-4.5mm) -| (e.north);
+\draw[arr] (e) -- (f);
+\draw[arr] (f) -- (g);
+\end{tikzpicture}
+\caption{Flowchart of the dynamic re-planning experiment}\label{fig:flow}
+\end{figure}
+
+\subsection{Re-planning Strategies}
+Six strategies are compared, ordered from non-adaptive to fully adaptive:
+\begin{enumerate}
+  \item \texttt{no\_replan}: keep the old stop order \emph{and} the old road paths (evaluated under the new traffic); insert the new order by cheapest insertion.
+  \item \texttt{reroute\_roads\_only}: keep the old stop order, but recompute the fastest roads for each leg (navigation-style re-routing).
+  \item \texttt{nn\_2opt}: re-plan the remaining order with Nearest-Neighbour followed by 2-opt.
+  \item \texttt{aco\_cold\_30}: ACO from uniform pheromone, 30 iterations.
+  \item \texttt{aco\_warm\_30}: ACO initialised from the morning pheromone with partial reset, 30 iterations.
+  \item \texttt{aco\_cold\_100}: ACO from uniform pheromone, 100 iterations.
+\end{enumerate}
+Cheapest insertion places the new stop $q$ between consecutive stops $(a,b)$ minimising
+\begin{equation}\label{eq:insert}
+\Delta_{\mathrm{ins}} = d_{aq} + d_{qb} - d_{ab}.
+\end{equation}
+For warm starting, following the pheromone-modification idea of~\cite{guntsch2001}, the morning pheromone matrix is blended towards its mean $\bar{\tau}$:
+\begin{equation}\label{eq:warm}
+\tau_{ij}' = (1-\lambda)\,\tau_{ij} + \lambda\,\bar{\tau},\qquad \lambda=0.5,
+\end{equation}
+and the row and column of the new order are initialised to $\bar{\tau}$. The total cost of a strategy is
+\begin{equation}\label{eq:total}
+C_{\mathrm{total}} = C_{\mathrm{driven}}(D_{0}) + C_{\mathrm{remaining}}(D_{1}),
+\end{equation}
+and the benefit of adaptation is reported as the time saved relative to \texttt{no\_replan}. When at most 12 stops remain, the optimal remaining route is computed with \eqref{eq:hk} as a reference.
+
+\section{Experimental Setup}
+Three experiments were conducted. All use seeds $0$--$9$ (ten cities per setting) unless stated otherwise, and every reported number is produced by a script and saved to a CSV file.
+\begin{itemize}
+  \item \textbf{Experiment 1 (static routing):} NN, NN+2-opt, ACO, ACO+2-opt and Q-learning on 8-stop cities (with optimum); NN, NN+2-opt, ACO and ACO+2-opt on 20-stop cities.
+  \item \textbf{Experiment 2 (Q-learning):} training curve (8 stops); required training episodes for 6, 8 and 10 stops with budgets from 2{,}000 to 60{,}000 episodes (5 seeds each); state-space growth.
+  \item \textbf{Experiment 3 (dynamic):} the six re-planning strategies on 15-stop cities (events after 5 stops) and 25-stop cities on a $10\times10$ grid (events after 8 stops).
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Parameters used in the experiments}\label{tab:params}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{3.2cm}L@{}}
+\toprule
+\textbf{Component} & \textbf{Parameters}\\
+\midrule
+City & $8\times8$ grid ($10\times10$ for 25 stops); jitter $\pm0.25$ km; 15\% roads removed; $\kappa\sim\mathcal{U}(1.0,1.3)$; $v_{f}=30$ km/h\\
+ACO & $m=20$ ants; 100 iterations (30 for re-planning); $\alpha=1$; $\beta=3$; $\rho=0.3$; elitist weight $e=2$; $\tau_{\min}=10^{-3}\tau_{0}$\\
+Q-learning & $\alpha_{Q}=0.5$; $\gamma=1$; $\varepsilon$: $1.0\rightarrow0.01$ (exponential); 20{,}000 episodes (8 stops)\\
+Dynamic events & Traffic factor $\times3$ within 1 km of the next leg; one new order; warm-start reset $\lambda=0.5$\\
+Evaluation & 10 seeds per setting; mean $\pm$ standard deviation; per-seed wins/ties/losses\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tools and Implementation}
+The system is implemented in Python~3.12 on macOS (Apple Silicon); no GPU is required, and the tools are listed in \tabref{tab:tools}. Eight automated tests verify route validity, the cost function, Held--Karp against brute force, that 2-opt never worsens a route, that ACO is never worse than NN on test cities, that Q-learning reaches the optimum on a 5-stop instance, and that the dynamic runner produces valid plans for every strategy.
+
+
+
+% =====================================================================
+%  CHAPTER 4: RESULTS AND DISCUSSION
+% =====================================================================
+\chapter{Results and Discussion}
+All results in this chapter are obtained from the implementation on \emph{simulated} data and are reproducible with fixed seeds. Results for Q-learning and for dynamic re-planning are \emph{preliminary}.
+
+\section{Task, Achievement and Possible Beneficiaries}
+
+\subsection{Simulation Environment}
+\figref{fig:city} shows a generated city with 64 intersections and 96 road segments, the depot and 20 stops. The travel-time matrix computed by Dijkstra's algorithm is symmetric to within floating-point rounding (maximum asymmetry $3.6\times10^{-15}$), as expected for two-way roads.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{01_city.png}
+\caption{Synthetic city: road network, depot and delivery stops (seed 0, 20 stops)}\label{fig:city}
+\end{figure}
+
+\subsection{Static Routing: Baselines and ACO}
+\figref{fig:routes} compares the routes produced by NN, NN+2-opt and ACO on the same 20-stop city: NN produced a 120.5-minute route with long back-tracking legs, while NN+2-opt and ACO produced compact tours of 99.0 and 98.4 minutes. \tabref{tab:static8} and \tabref{tab:static20} summarise results over ten cities.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{02_static_routes_seed0.png}
+\caption{Routes from Nearest-Neighbour, NN+2-opt and ACO on the same city (seed 0, 20 stops)}\label{fig:routes}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Static routing, 8 stops, 10 cities (optimum from Held--Karp)}\label{tab:static8}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Method} & \textbf{Route time (min)} & \textbf{Mean gap} & \textbf{Worst gap} & \textbf{Optimum found}\\
+\midrule
+Nearest-Neighbour & $66.68\pm7.37$ & 9.43\% & 28.09\% & --\\
+NN + 2-opt & $62.20\pm8.00$ & 1.65\% & 6.45\% & --\\
+ACO & $61.21\pm7.65$ & 0.07\% & 0.66\% & 8/10\\
+ACO + 2-opt & $61.18\pm7.71$ & 0.00\% & 0.00\% & 10/10\\
+Q-learning (20k episodes) & $61.18\pm7.71$ & 0.00\% & 0.00\% & 10/10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Static routing, 20 stops, 10 cities}\label{tab:static20}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Method} & \textbf{Route time (min), mean $\pm$ std}\\
+\midrule
+Nearest-Neighbour & $109.66\pm14.63$\\
+NN + 2-opt & $98.16\pm9.24$\\
+ACO & $95.87\pm8.53$\\
+ACO + 2-opt & $95.08\pm7.56$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On 20 stops, ACO reduced the mean route time by 12.6\% relative to NN and by 2.3\% relative to NN+2-opt. City by city, ACO was better than NN+2-opt in 6 cases, equal in 2 and worse in 2; ACO is therefore better on average but not uniformly. \figref{fig:gap} visualises the optimality gaps for 8 stops and \figref{fig:cost20} the mean route times for 20 stops.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{05_static_gap_small.png}
+\caption{Average gap to the optimum, 8 stops, 10 cities}\label{fig:gap}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{06_static_cost_medium.png}
+\caption{Mean route time with standard deviation, 20 stops, 10 cities}\label{fig:cost20}
+\end{figure}
+
+\subsection{ACO Convergence and Pheromone Evolution}
+\figref{fig:conv} shows that the best-so-far route time of ACO fell from 119.1 minutes in the first iteration to 99.8 minutes by the third and 98.4 minutes by about the thirteenth iteration, after which it remained constant. The average ant continued to explore (about 105 minutes at iteration 100). \figref{fig:pher} shows the pheromone matrix concentrating on a few legs per location as the colony converges.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.75\linewidth]{03_aco_convergence_seed0.png}
+\caption{ACO convergence (seed 0, 20 stops) with baseline route times for reference}\label{fig:conv}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{04_aco_pheromone_evolution_seed0.png}
+\caption{Pheromone matrix at iterations 1, 10, 50 and 100 (darker = stronger pheromone)}\label{fig:pher}
+\end{figure}
+
+\subsection{Q-learning}
+\figref{fig:rl} shows the training of the Q-learning agent on an 8-stop city. The greedy route oscillated between about 70 and 135 minutes during the first $\sim$6{,}000 episodes and then settled at the optimum of 65.71 minutes. This abrupt change is consistent with optimistic initialisation: untried actions (with $Q=0$) are preferred until they have been evaluated. \tabref{tab:rlsweep} shows that the training required grows sharply with the problem size, and \tabref{tab:states} with \figref{fig:states} quantifies the exponential state-space growth of \eqref{eq:states}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.75\linewidth]{07_rl_training_curve_seed0.png}
+\caption{Q-learning training curve (seed 0, 8 stops)}\label{fig:rl}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Q-learning: cities (out of 5) in which the optimum was found, by training budget; mean gap in brackets when not found}\label{tab:rlsweep}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Stops} & \textbf{2k} & \textbf{5k} & \textbf{10k} & \textbf{20k} & \textbf{40k} & \textbf{60k}\\
+\midrule
+6 & 5/5 & 5/5 & 5/5 & 5/5 & 5/5 & 5/5\\
+8 & 0/5 (49.0\%) & 0/5 (35.6\%) & 5/5 & 5/5 & 5/5 & 5/5\\
+10 & 0/5 (63.2\%) & 0/5 (66.8\%) & 0/5 (72.0\%) & 0/5 (68.3\%) & 5/5 & 5/5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Size of the tabular state space, $(n+1)2^{n}$}\label{tab:states}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Stops $n$} & 8 & 10 & 12 & 15 & 20\\
+\midrule
+\textbf{States} & 2{,}304 & 11{,}264 & 53{,}248 & 524{,}288 & 22{,}020{,}096\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{08_rl_state_explosion.png}
+\caption{Growth of the Q-learning state space with the number of stops (log scale)}\label{fig:states}
+\end{figure}
+
+Q-learning therefore reached optimal routes on small instances, but required about 1.3\,s of training per 8-stop city compared with about 0.15\,s for ACO (runtimes indicative only), must be retrained for every new city, and cannot be applied as a table at 20 stops. It is consequently not used in the dynamic experiments at this stage.
+
+\subsection{Dynamic Re-planning}
+\figref{fig:beforeafter} illustrates one scenario: after five deliveries, a traffic spike blocks the road ahead and a new order appears; the adapted plan avoids the congested area and serves the new order. In this instance, not re-planning gives 100.3 minutes, while re-planning gives 97.2 minutes, equal to the optimum.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{11_dynamic_before_after_seed0.png}
+\caption{Morning plan (left) and adapted plan after the traffic spike and new order (right), seed 0}\label{fig:beforeafter}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Dynamic scenario, 15 stops, 10 cities (mean optimum 99.20 min)}\label{tab:dyn15}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Strategy} & \textbf{Total (min)} & \textbf{Saved (min)} & \textbf{Best in} & \textbf{Worse than no re-plan}\\
+\midrule
+no\_replan & $105.33\pm16.67$ & 0 & 2/10 & --\\
+reroute\_roads\_only & $101.33\pm18.55$ & $4.01\pm4.29$ & 6/10 & 0/10\\
+nn\_2opt & $99.76\pm18.69$ & $5.57\pm5.68$ & 8/10 & 0/10\\
+aco\_cold\_30 & $100.02\pm19.93$ & $5.31\pm7.34$ & 6/10 & 2/10\\
+aco\_warm\_30 & $99.72\pm18.86$ & $5.61\pm6.28$ & 7/10 & 1/10\\
+aco\_cold\_100 & $100.02\pm19.93$ & $5.31\pm7.34$ & 6/10 & 2/10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Dynamic scenario, 25 stops, 10 cities}\label{tab:dyn25}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Strategy} & \textbf{Total (min)} & \textbf{Saved (min)} & \textbf{Best in} & \textbf{Worse than no re-plan}\\
+\midrule
+no\_replan & $155.56\pm25.95$ & 0 & 3/10 & --\\
+reroute\_roads\_only & $151.25\pm24.91$ & $4.31\pm4.34$ & 7/10 & 0/10\\
+nn\_2opt & $153.47\pm25.44$ & $2.08\pm8.15$ & 4/10 & 4/10\\
+aco\_cold\_30 & $152.88\pm28.73$ & $2.68\pm6.88$ & 4/10 & 3/10\\
+aco\_warm\_30 & $150.86\pm25.28$ & $4.70\pm5.06$ & 7/10 & 1/10\\
+aco\_cold\_100 & $152.83\pm28.72$ & $2.73\pm6.86$ & 4/10 & 3/10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{09_dynamic_saved_15.png}
+\caption{Time saved relative to no re-planning, 15 stops, 10 cities}\label{fig:saved15}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{10_dynamic_saved_25.png}
+\caption{Time saved relative to no re-planning, 25 stops, 10 cities}\label{fig:saved25}
+\end{figure}
+
+From \tabref{tab:dyn15}, \tabref{tab:dyn25}, \figref{fig:saved15} and \figref{fig:saved25}, the following observations are made:
+\begin{enumerate}
+  \item \textbf{Adaptation reduces total time on average.} Every re-planning strategy saved time relative to \texttt{no\_replan} in both settings.
+  \item \textbf{Road-level re-routing gives much of the gain and never hurt} (4.01 and 4.31 minutes saved; worse than no re-planning in 0/10 cities in both settings).
+  \item \textbf{Re-planning from scratch can be counter-productive.} On 25 stops, NN+2-opt and cold ACO were worse than not re-planning in 4/10 and 3/10 cities respectively, because they discard a high-quality morning plan.
+  \item \textbf{Warm-started ACO achieved the largest mean saving} in both settings (5.61 and 4.70 minutes) and was worse than not re-planning in only 1/10 cities. However, compared city-by-city with cold ACO at the same budget it was better in 2, equal in 6 and worse in 2 cities (15 stops), and better in 4, equal in 5 and worse in 1 (25 stops). The standard deviations are large, so this advantage is \emph{not} yet statistically established.
+  \item Cold ACO with 100 iterations gave the same result as with 30 iterations, indicating early convergence rather than insufficient computation.
+  \item On 15 stops the best strategies are within about 0.5 minutes of the mean optimum (99.20 minutes). Re-planning takes about 0.06--0.33\,s.
+\end{enumerate}
+
+\subsection{Possible Beneficiaries}
+\begin{itemize}
+  \item Last-mile delivery and courier operators (e-commerce, food and grocery delivery) that must react to traffic and late orders.
+  \item Field-service and maintenance fleets whose schedules change during the day.
+  \item Students and researchers, who can use the open, reproducible framework to compare routing methods under identical dynamic conditions.
+\end{itemize}
+
+\section{Review of Contributions}
+
+\subsection{Division of Work}
+\begin{table}[!htbp]
+\centering
+\caption{Contribution of group members}\label{tab:contrib}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}P{4.3cm}L@{}}
+\toprule
+\textbf{Member} & \textbf{Responsibility}\\
+\midrule
+\StudentOne & Simulation environment, Dijkstra travel-time model, baselines (NN, 2-opt), exact reference, metrics\\
+\StudentTwo & Ant Colony Optimization, convergence and pheromone analysis, warm-start pheromone strategy\\
+\StudentThree & Q-learning formulation and implementation, training and scalability experiments\\
+\StudentFour & Dynamic events, re-planning runner, experiment design, visualisation, testing and demonstration\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Problems Encountered and Resolved}
+Several issues were identified by comparing each method with the exact optimum and by inspecting intermediate results (\tabref{tab:problems}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Problems encountered during development and their resolution}\label{tab:problems}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}LL@{}}
+\toprule
+\textbf{Problem} & \textbf{Cause} & \textbf{Resolution}\\
+\midrule
+Q-learning routes 30--85\% worse than optimal (8 stops) & Learning rate 0.1 too small for 20k episodes & $\alpha_{Q}=0.5$ (safe in a deterministic environment); optimum in 5/5 test cities\\
+10-stop Q-learning failed at $\le$20k episodes & State space $\sim$5$\times$ larger than for 8 stops & Documented as a scaling study (\tabref{tab:rlsweep})\\
+Road re-routing had no effect & Traffic spike placed at a customer location, which cannot be avoided & Spike placed on the road of the next leg\\
+Warm-started ACO worse than cold start (101.82 vs 100.02 min) & Old pheromone biased ants towards the outdated order & Partial reset, $\lambda=0.5$ \eqref{eq:warm}, giving 99.72 min\\
+Misleading figures & Labels hidden by error bars; drawing order & Values at bar base, zero-based axes, fixed layering\\
+Noisy runtime measurements & Background load on the laptop & Runtimes reported as indicative only\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Progress Against the Original Plan}
+\begin{table}[!htbp]
+\centering
+\caption{Progress against the original eight-stage plan}\label{tab:plan}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}clp{2.6cm}L@{}}
+\toprule
+\textbf{Stage} & \textbf{Activity} & \textbf{Status} & \textbf{Remarks}\\
+\midrule
+1 & Problem formulation, setup & Completed & TSP formulation on a road network\\
+2 & Simulation environment & Completed & Synthetic seeded city (real maps deferred)\\
+3 & Baselines & Completed & NN, 2-opt, exact Held--Karp reference\\
+4 & ACO & Completed & Ant System with elitist deposit\\
+5 & Dynamic re-planning; RL prototype & Completed & RL tabular and small-scale (preliminary)\\
+6 & Hybrid ACO + RL & Pending & End semester\\
+7 & Scale-up and extended experiments & Pending & End semester\\
+8 & Final system and report & Pending & End semester\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\textbf{Deviations and reasons:} (i) a synthetic city was used instead of real map data, to allow controlled and reproducible dynamic events within the available time; (ii) the RL component uses tabular Q-learning rather than deep RL, because the tabular method is exact and sufficient at the current problem size, while its measured scaling limit (\tabref{tab:rlsweep}) justifies function approximation later; (iii) integration of RL with ACO was moved to the second half of the project.
+
+\section{Scope for Future Work}
+The following work remains for the end-semester evaluation:
+\begin{itemize}
+  \item \textbf{Hybrid ACO + RL (Stage 6):} use learned values to inform ACO (e.g., initialising or biasing pheromone in the spirit of Ant-Q~\cite{gambardella1995}) and/or let an RL agent select ACO parameters when an event occurs.
+  \item \textbf{Scaling the learning component (Stage 7):} function approximation (e.g., DQN~\cite{mnih2015}) to handle more stops, with larger instances.
+  \item \textbf{Stronger evaluation (Stage 7):} more seeds and a paired statistical test (e.g., Wilcoxon signed-rank~\cite{wilcoxon1945}), additional event types and parameter sensitivity analysis.
+  \item \textbf{Final system (Stage 8):} integrated demonstration and final report.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Proposed timeline for completion}\label{tab:timeline}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}P{5.4cm}L@{}}
+\toprule
+\textbf{Period} & \textbf{Activity}\\
+\midrule
+October 2026 (weeks 1--2) & Stage 6: hybrid ACO + RL design and implementation\\
+October (weeks 3--4) -- November (week 1) & Stage 7: scaling, extended experiments, statistical testing\\
+November 2026 (weeks 2--3) & Stage 8: final integration, demonstration and report\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Expected final results:} a hybrid adaptive planner evaluated against the baselines and ACO reported here, with statistically tested comparisons on larger dynamic instances.
+
+% =====================================================================
+%  CHAPTER 5: CONCLUSION
+% =====================================================================
+\chapter{Conclusion}
+This report presented the mid-semester progress on adaptive route planning for dynamic delivery systems. Stages 1--5 of the eight-stage plan have been completed: a reproducible simulation environment with a Dijkstra-based travel-time model, classical baselines with an exact reference, an Ant Colony Optimization planner, a dynamic layer with traffic spikes and new orders, and a tabular Q-learning prototype.
+
+The key achievements are: (i) ACO obtained near-optimal routes on small instances (mean gap 0.07\%, compared with 9.43\% for Nearest-Neighbour) and reduced mean route time by 12.6\% relative to Nearest-Neighbour on 20-stop instances; (ii) Q-learning learned optimal delivery orders on instances with up to 10 stops, while its training requirement and state space were shown to grow rapidly with problem size; and (iii) in dynamic scenarios, all re-planning strategies reduced total travel time on average, and warm-started ACO achieved the largest mean saving while rarely performing worse than not re-planning.
+
+The main challenges were the tuning of Q-learning, the design of meaningful dynamic events, and the stagnation of warm-started ACO, all of which were identified and addressed. The current limitations are the use of simulated data, a single vehicle without capacity or time-window constraints, the small scale of the RL component and the limited number of instances. The remaining work will integrate RL with ACO into a hybrid adaptive planner and evaluate it more rigorously, with the expected final outcome being a tested hybrid system and a comparative evaluation against the methods reported here.
+
+% =====================================================================
+%  REFERENCES (IEEE, in order of citation)
+% =====================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{References}
+\setlength{\itemsep}{2pt}
+\small
+
+\bibitem{dantzig1959} G. B. Dantzig and J. H. Ramser, ``The truck dispatching problem,'' \emph{Management Science}, vol. 6, no. 1, pp. 80--91, 1959.
+
+\bibitem{dijkstra1959} E. W. Dijkstra, ``A note on two problems in connexion with graphs,'' \emph{Numerische Mathematik}, vol. 1, pp. 269--271, 1959.
+
+\bibitem{toth2014} P. Toth and D. Vigo, Eds., \emph{Vehicle Routing: Problems, Methods, and Applications}, 2nd ed. Philadelphia, PA, USA: SIAM, 2014.
+
+\bibitem{pillac2013} V. Pillac, M. Gendreau, C. Gu\'eret, and A. L. Medaglia, ``A review of dynamic vehicle routing problems,'' \emph{European Journal of Operational Research}, vol. 225, no. 1, pp. 1--11, 2013.
+
+\bibitem{psaraftis1988} H. N. Psaraftis, ``Dynamic vehicle routing problems,'' in \emph{Vehicle Routing: Methods and Studies}, B. L. Golden and A. A. Assad, Eds. Amsterdam, The Netherlands: North-Holland, 1988, pp. 223--248.
+
+\bibitem{dorigo1996} M. Dorigo, V. Maniezzo, and A. Colorni, ``Ant system: Optimization by a colony of cooperating agents,'' \emph{IEEE Transactions on Systems, Man, and Cybernetics, Part B}, vol. 26, no. 1, pp. 29--41, 1996.
+
+\bibitem{dorigo1997} M. Dorigo and L. M. Gambardella, ``Ant colony system: A cooperative learning approach to the traveling salesman problem,'' \emph{IEEE Transactions on Evolutionary Computation}, vol. 1, no. 1, pp. 53--66, 1997.
+
+\bibitem{sutton2018} R. S. Sutton and A. G. Barto, \emph{Reinforcement Learning: An Introduction}, 2nd ed. Cambridge, MA, USA: MIT Press, 2018.
+
+\bibitem{heldkarp1962} M. Held and R. M. Karp, ``A dynamic programming approach to sequencing problems,'' \emph{Journal of the Society for Industrial and Applied Mathematics}, vol. 10, no. 1, pp. 196--210, 1962.
+
+\bibitem{croes1958} G. A. Croes, ``A method for solving traveling-salesman problems,'' \emph{Operations Research}, vol. 6, no. 6, pp. 791--812, 1958.
+
+\bibitem{stutzle2000} T. St\"utzle and H. H. Hoos, ``MAX--MIN ant system,'' \emph{Future Generation Computer Systems}, vol. 16, no. 8, pp. 889--914, 2000.
+
+\bibitem{dorigo2004} M. Dorigo and T. St\"utzle, \emph{Ant Colony Optimization}. Cambridge, MA, USA: MIT Press, 2004.
+
+\bibitem{guntsch2001} M. Guntsch and M. Middendorf, ``Pheromone modification strategies for ant algorithms applied to dynamic TSP,'' in \emph{Applications of Evolutionary Computing (EvoWorkshops 2001)}, Lecture Notes in Computer Science, vol. 2037. Berlin, Germany: Springer, 2001, pp. 213--222.
+
+\bibitem{montemanni2005} R. Montemanni, L. M. Gambardella, A. E. Rizzoli, and A. V. Donati, ``Ant colony system for a dynamic vehicle routing problem,'' \emph{Journal of Combinatorial Optimization}, vol. 10, no. 4, pp. 327--343, 2005.
+
+\bibitem{watkins1992} C. J. C. H. Watkins and P. Dayan, ``Q-learning,'' \emph{Machine Learning}, vol. 8, no. 3--4, pp. 279--292, 1992.
+
+\bibitem{mnih2015} V. Mnih \emph{et al.}, ``Human-level control through deep reinforcement learning,'' \emph{Nature}, vol. 518, no. 7540, pp. 529--533, 2015.
+
+\bibitem{bello2016} I. Bello, H. Pham, Q. V. Le, M. Norouzi, and S. Bengio, ``Neural combinatorial optimization with reinforcement learning,'' arXiv preprint arXiv:1611.09940, 2016.
+
+\bibitem{nazari2018} M. Nazari, A. Oroojlooy, L. V. Snyder, and M. Tak\'a\v{c}, ``Reinforcement learning for solving the vehicle routing problem,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 31, 2018.
+
+\bibitem{kool2019} W. Kool, H. van Hoof, and M. Welling, ``Attention, learn to solve routing problems!'' in \emph{Proc. International Conference on Learning Representations (ICLR)}, 2019.
+
+\bibitem{gambardella1995} L. M. Gambardella and M. Dorigo, ``Ant-Q: A reinforcement learning approach to the traveling salesman problem,'' in \emph{Proc. 12th International Conference on Machine Learning (ICML)}, 1995, pp. 252--260.
+
+\bibitem{hagberg2008} A. A. Hagberg, D. A. Schult, and P. J. Swart, ``Exploring network structure, dynamics, and function using NetworkX,'' in \emph{Proc. 7th Python in Science Conference (SciPy)}, 2008, pp. 11--15.
+
+\bibitem{harris2020} C. R. Harris \emph{et al.}, ``Array programming with NumPy,'' \emph{Nature}, vol. 585, pp. 357--362, 2020.
+
+\bibitem{mckinney2010} W. McKinney, ``Data structures for statistical computing in Python,'' in \emph{Proc. 9th Python in Science Conference (SciPy)}, 2010, pp. 56--61.
+
+\bibitem{hunter2007} J. D. Hunter, ``Matplotlib: A 2D graphics environment,'' \emph{Computing in Science \& Engineering}, vol. 9, no. 3, pp. 90--95, 2007.
+
+\bibitem{wilcoxon1945} F. Wilcoxon, ``Individual comparisons by ranking methods,'' \emph{Biometrics Bulletin}, vol. 1, no. 6, pp. 80--83, 1945.
+
+\end{thebibliography}
+
+% =====================================================================
+%  APPENDIX
+% =====================================================================
+\appendix
+\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{Appendix }}
+\renewcommand{\thechapter}{\Alph{chapter}}
+\titleformat{\chapter}[display]{\normalfont\fontsize{14}{18}\selectfont\bfseries\centering}
+  {APPENDIX \thechapter}{4pt}{\fontsize{14}{18}\selectfont\MakeUppercase}
+
+\chapter{Reproducing the Results}
+All code, results and figures are contained in the project repository. The following commands reproduce every number and figure in this report (Python 3.12):
+\begin{small}
+\begin{verbatim}
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt   # numpy, pandas, networkx, ...
+python -m pytest -q               # 8 automated tests
+python demo.py                    # live demo (about 2 s)
+python main.py                    # all experiments (about 5 min)
+\end{verbatim}
+\end{small}
+Results are written to \texttt{results/*.csv} and figures to \texttt{results/figures/}. Re-running \texttt{main.py} reproduces identical route costs; only runtimes vary.
+
+\chapter{Core Algorithm Excerpts}
+\textbf{ACO pheromone update} (\texttt{aco/ant\_colony.py}), implementing \eqref{eq:acoupdate}:
+\begin{small}
+\begin{verbatim}
+pheromone *= (1.0 - self.rho)                 # evaporation
+for r, c in zip(routes, costs):
+    self._deposit(pheromone, r, 1.0 / c)      # deposit 1/cost
+self._deposit(pheromone, best_route,          # elitist deposit
+              self.elitist_weight / best_cost)
+np.maximum(pheromone, tau0 * 1e-3, out=pheromone)
+\end{verbatim}
+\end{small}
+
+\textbf{Q-learning update} (\texttt{rl/q\_learning.py}), implementing \eqref{eq:qupdate}:
+\begin{footnotesize}
+\begin{verbatim}
+reward = -leg / self.scale
+if done:
+    target = reward
+else:
+    target = reward + self.gamma * max(
+        self.q_table[next_position, next_mask, a]
+        for a in next_allowed)
+old = self.q_table[position, mask, action]
+self.q_table[position, mask, action] = (old
+    + self.learning_rate * (target - old))
+\end{verbatim}
+\end{footnotesize}
+
+\textbf{Warm-start pheromone} (\texttt{simulation/runner.py}), implementing \eqref{eq:warm}:
+\begin{small}
+\begin{verbatim}
+average = pheromone.mean()
+blended = (1 - reset_strength) * pheromone + reset_strength * average
+\end{verbatim}
+\end{small}
+
+\chapter{Sample Demonstration Output}
+Output of \texttt{python demo.py} (seed 0, 15 stops), abridged:
+\begin{small}
+\begin{verbatim}
+STEP 2 - Morning plan
+  Nearest-Neighbour :   88.2 min
+  NN + 2-opt        :   79.1 min
+  ACO (20 ants x 100 iterations):   80.0 min
+STEP 4 - Something changes!
+  EVENT: Traffic spike x3.0 around node 13 (7 roads slowed)
+  EVENT: New order at node 11 (location index 16)
+STEP 5 - Re-plan from the van's current stop
+  strategy              total time     saved   re-plan time
+  no_replan                100.3 m     0.0 m           0 ms
+  reroute_roads_only        99.8 m     0.5 m           0 ms
+  nn_2opt                   97.2 m     3.1 m           0 ms
+  aco_cold_30               97.2 m     3.1 m          61 ms
+  aco_warm_30               97.2 m     3.1 m          62 ms
+  aco_cold_100              97.2 m     3.1 m         201 ms
+  (true optimum, reference)   97.2 m
+\end{verbatim}
+\end{small}
+
+\end{document}
