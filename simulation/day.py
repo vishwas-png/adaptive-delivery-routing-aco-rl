@@ -147,11 +147,15 @@ class DeliveryDay:
         return new_plan, colony.pheromone      # ACO's memory is updated by every ACO run
 
     # --------------------------------------------------------------------- run
-    def run(self, policy):
+    def run(self, policy, trace=None):
         """
         Drive the whole day with `policy`, a function DayState -> action name
         (one of ACTIONS, or "best_of_all": try every action and keep the fastest plan
         under the current traffic). Returns a dict with the results.
+
+        trace: optional list. If given, every leg driven and every decision is appended to it
+        (roads, times, the plan at that moment) for the animation in visualize_day.py.
+        Recording changes nothing in the simulation.
         """
         city = copy.deepcopy(self.base_city)
         pheromone = self.morning_pheromone
@@ -203,6 +207,10 @@ class DeliveryDay:
                 decisions += 1
                 log.append({"time": clock, "changes": changes, "action": action,
                             "stops_left": len(plan) - 2})
+                if trace is not None:
+                    trace.append({"kind": "decision", "time": clock, "changes": list(changes),
+                                  "action": action, "driven": driven,
+                                  "plan_nodes": [city.locations[i] for i in plan]})
                 assert is_valid_route(plan, position, plan[1:-1], 0)
                 assert sorted(plan[1:-1]) == sorted(state.plan[1:-1]), "a stop was lost"
 
@@ -217,6 +225,14 @@ class DeliveryDay:
             # 4) Drive one leg on the fastest roads under the current traffic.
             nxt = plan[1]
             leg = float(city.cost_matrix[position, nxt])
+            if trace is not None:
+                road = city.paths[position][nxt]
+                ahead = [v for a, b in zip(plan[:-1], plan[1:]) for v in city.paths[a][b]]
+                trace.append({"kind": "leg", "t0": clock, "t1": clock + leg, "driven0": driven,
+                              "road": list(road),
+                              "seg": [city.edge_minutes(u, v) for u, v in zip(road[:-1], road[1:])],
+                              "to_node": city.locations[nxt], "plan_road": ahead,
+                              "plan_nodes": [city.locations[i] for i in plan]})
             clock += leg
             driven += leg
             position = nxt

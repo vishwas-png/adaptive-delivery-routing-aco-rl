@@ -375,6 +375,10 @@ In the simulator, when the van reaches a stop it is told what changed since the 
 
 ## Part 9: Live demo
 
+**Best visual: the animated map.** `python visualize_day.py` (seed 12 by default) plays one uncertain day on three maps side by side: never re-plan, try all, and the learned rule. The vans drive in real time, jams appear and clear as red zones, new orders pop up as stars, and a banner under each map shows every decision with the situation the agent saw. On seed 12, both re-planning policies end at 113.4 min against 118.6 for never re-planning, and the learned rule uses 3 re-plans instead of 4. Say: *"Same day three times. Watch the banners: the learned rule keeps the plan when a jam has just started, and re-plans otherwise."* `--seed 8` is another good day; a saved copy is in `results/figures/day_animation_seed12.gif` in case the window does not open.
+
+**Text demo:**
+
 Command (takes 30–60 seconds):
 
 ```
