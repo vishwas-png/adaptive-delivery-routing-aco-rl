@@ -548,3 +548,55 @@ The full details are in `docs/ERRORS_AND_PROBLEMS.md`.
 **What to say (in your own words):** These are our key references, numbered as in the report; the full list of 25 IEEE references is in the report. Thank you. We are happy to take questions, and we can run the live demo.
 
 **Practice tip:** say each slide aloud 3 times without reading, then do one full run with the team and a timer. Your total is about 3:15.
+
+
+---
+
+# PART 5: END-SEM (Stages 6–8): what changed and what you must know
+
+**First read `docs/END_SEM_STORY.md` from start to end.** It is the whole project in simple language and is the same for all four members. The guide may ask anyone about any slide. Parts 1–4 above describe the mid-sem state (10 cities). Where the numbers differ, the 50-city numbers below and in `docs/RESULTS.md` are the final ones.
+
+## 5.1 The five end-sem facts everyone must be able to say
+1. **ACO gives the best routes:** 12.5 min faster than Nearest-Neighbour and 2.5 min faster than NN + 2-opt at 20 stops, over 50 cities (proven).
+2. **Re-planning after a jam saves 2.5–4.4 min** (proven). Warm-starting ACO is **not proven** better than a fresh ACO; we corrected the mid-sem claim.
+3. **Perfect-judge check:** "try all methods, keep the fastest plan" already equals a perfect judge after a single event, so RL should not pick the method. That is why we built the uncertain day.
+4. **Uncertain day:** jams clear at unknown times. Re-planning with one fixed method is a gamble; "try all" saves about 2 min a day (proven).
+5. **RL decides *when* to re-plan** (27 situations). Learning from whole days failed (noise). Replay practice worked: it matches "try all" with about 40% fewer re-plans, and 91% of re-plan decisions make no difference. That is also why Deep RL was not needed.
+
+## 5.2 Member D: your part at end-sem
+- **The uncertain-day simulator** (`simulation/day.py`): 1–3 jams (2, 3 or 5 times slower; radius 0.5, 1 or 1.5 km) placed on roads of the morning plan, each **clearing after a hidden time**; 1–3 new orders; events at random times in the first 60% of the morning plan's length. At each stop where something changed, a policy decides. Every policy sees the same day (same seed), so comparisons are fair.
+- **Sanity checks you ran:** jams that never clear → re-planning saves about 3 min; new orders only → about equal; normal clearing jams → depends on the day.
+- **The 8-day vs 30-day lesson:** 8 days said "re-planning hurts"; 30 days said the opposite. This is your best story for *why statistics* (slide 12).
+- **Statistics** (`utils/stats.py`, `experiments/run_stats.py` → `docs/STATS.md`): paired Wilcoxon signed-rank test, Holm correction across each experiment's comparisons, 95% bootstrap confidence interval, and differences under 0.000001 min counted as ties. 45 comparisons in total.
+- **Memory problem you solved:** the replay run was stopped when the laptop ran low on memory. Fix: 2 worker processes and a saved result per day (`.cache/rollout/`), so the run resumes where it stopped.
+- **Demo steps 7–8** are yours. On seed 0, "try all" loses 12.6 min on that one day; explain that single days vary and the 30-day average is what counts (`END_SEM_STORY.md` Part 9).
+
+## 5.3 Extra viva questions for Member D
+- *Why Wilcoxon and not a t-test?* Paired data with outliers and many ties; Wilcoxon does not assume a normal distribution (Demšar 2006 recommends it).
+- *What does Holm do?* With many tests, some look significant by luck. Holm makes the threshold stricter for each extra test, so "proven" stays trustworthy.
+- *A confidence interval excludes zero but the result is "not proven". How?* The interval is for one comparison on its own; "proven" also passes the Holm correction for all comparisons together.
+- *Why is the van told about events only at stops?* A simplification. Reacting mid-road is future work.
+
+## 5.4 Your slides in the END-SEM presentation (`docs/presentation/End_Sem_Presentation.pptx`)
+Full script for every slide: `docs/presentation/END_SEM_SPEAKER_SCRIPT.md`.
+
+### Slide 5: Project Journey: What Led to What (1:05)
+This is the story of the project in one picture. Stages 1 to 3: the city, the simple methods and the exact solver. Stage 4: ACO gave the best routes. Stage 5: the van re-plans after a jam and a new order. At mid-sem the plan was to make RL pick the best re-planning method. Before building it, we did a check: if a perfect judge picked the best method every time, how much would we gain? We found that simply trying all methods and keeping the fastest plan already equals the perfect judge. So learning had nothing to add there. That is why, in Stage 6, we built a harder day where jams clear after an unknown time, and asked RL a question that has no easy answer: should we re-plan now, or wait? Stage 7 was proving everything with 50 cities and statistical tests. Stage 8 is this final system, report and demo.
+
+- Why did you change the plan after mid-sem? (A: a measurement showed the original plan could not beat a simple rule. Building it anyway would have wasted the time.)
+
+### Slide 6: Methodology: The Final System (0:50)
+This is how the final system works. The city gives a travel-time table through Dijkstra. ACO makes the morning plan. The van drives. At every stop, the van checks: did anything change? A jam started, a jam cleared, or a new order arrived. If yes, the RL decision layer looks at three simple facts: how many stops are left, how much a quick re-plan promises to save, and how new the jam is. These three facts make only 27 situations. For each situation the agent has learned one answer: keep the plan, or re-plan. Re-plan means: run ACO, 2-opt and the other methods, and keep the fastest plan. So ACO plans the route, and RL decides when ACO should run.
+
+- Why only 27 situations? (A: the mid-sem Q-table needed 22 million rows at 20 stops. Three simple facts give 27 rows at any city size, so a plain table is enough and easy to explain.)
+
+### Slide 9: The Uncertain Day (0:50)
+So we built a full working day. One to three jams appear, and each one clears after a time the van does not know. One to three new orders arrive during the day. Every policy faces exactly the same day, so the comparison is fair. The chart shows minutes saved per day compared with never re-planning, over 30 days. Always re-planning with one fixed method is a gamble: on average it is about equal to never re-planning, and it loses on 7 to 15 of the 30 days, because the van detours around a jam that clears soon after. Only 'try all, keep the best' saves time reliably, about 2 minutes a day, and the test confirms it.
+
+- Why does re-planning sometimes lose? (A: the van changes its route to avoid a jam. If the jam clears a few minutes later, the detour was for nothing.)
+
+### Slide 12: Proving It: Statistical Testing (0:50)
+Why statistics? With 8 days, our first run said re-planning hurts. With 30 days, the opposite was true. Small samples can lie. So for every claim we used the Wilcoxon signed-rank test: it compares two methods city by city and asks, could this difference be luck? Because we made 45 comparisons, some would look good by chance, so we used the Holm correction, which makes the test stricter when there are many comparisons. In the chart, a filled dot means proven, a grey dot means could be luck. Proven: ACO beats the simple methods, re-planning beats not re-planning, and 'try all' beats never re-planning on the uncertain day. Not proven: warm versus fresh ACO, and any learned rule versus 'try all'.
+
+- Why not a t-test? (A: our differences have outliers and many exact ties; Wilcoxon does not assume a normal distribution, and Demsar recommends it for comparing algorithms.)
+- What is a p-value in simple words? (A: the chance of seeing a difference this big if the two methods were actually equal. Below 5 percent, after correction, we call it proven.)

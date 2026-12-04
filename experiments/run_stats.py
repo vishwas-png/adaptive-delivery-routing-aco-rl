@@ -6,9 +6,8 @@ comparisons, and writes:
     results/stats_tests.csv     one row per comparison
     docs/STATS.md               the same, as readable tables
 
-Which file is tested can be changed on the command line, e.g. after re-running the dynamic
-experiment with more cities:
-    python -m experiments.run_stats dynamic=results/dynamic_raw_50.csv
+By default the 50-city files are tested. To test the mid-sem 10-city files instead:
+    python -m experiments.run_stats static=results/static_raw.csv dynamic=results/dynamic_raw.csv
 Missing files are skipped (e.g. the RL tests before those experiments have been run).
 """
 import sys
@@ -20,8 +19,8 @@ from utils.stats import holm, paired_compare, verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = {
-    "static": "results/static_raw.csv",
-    "dynamic": "results/dynamic_raw.csv",
+    "static": "results/static_raw_50.csv",     # end-sem: 50 cities (mid-sem files: *_raw.csv, 10 cities)
+    "dynamic": "results/dynamic_raw_50.csv",
     "day": "results/day_raw.csv",
     "replan_rl": "results/replan_rl_test.csv",
     "replan_rollout": "results/replan_rollout_test.csv",

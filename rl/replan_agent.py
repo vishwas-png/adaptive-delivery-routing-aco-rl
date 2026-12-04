@@ -119,3 +119,17 @@ def episode_from_record(record, total_drive, morning_cost):
         reward = -(next_driven - driven_at) / morning_cost * 100.0
         episode.append((s, a, reward, next_s))
     return episode
+
+
+def load_learned_rule(table_csv):
+    """
+    The rule learned by replay practice (experiments/run_replan_rollout.py), as a policy for
+    DeliveryDay.run(): re-plan (best_of_all) only in the situations where it helped on average.
+    """
+    import pandas as pd
+    table = pd.read_csv(table_csv)
+    replan_states = set(table.loc[table.learned_choice == "replan", "state"].astype(int))
+
+    def act(day_state):
+        return "best_of_all" if state_of(day_state) in replan_states else "keep"
+    return act

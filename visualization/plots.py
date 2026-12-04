@@ -225,3 +225,114 @@ def plot_bar_comparison(labels, means, stds, ylabel, title, name, reference=None
     ax.set_title(title)
     ax.set_ylim(bottom=0)  # bars always start at zero, otherwise small differences look huge
     return _save(fig, name)
+
+
+# ------------------------------------------------------- end-sem (after mid-sem)
+NOT_PROVEN = "#9a9893"     # neutral grey: "could be luck"
+
+
+def plot_saving_bars(panels, xlabel, title, name, highlight=None):
+    """
+    Small multiples of horizontal bars with 95% CI whiskers.
+    panels: list of (panel_title, [(label, mean, ci_low, ci_high), ...]).
+    highlight: label drawn in orange (named in the title, so colour is never the only cue).
+    """
+    fig, axes = plt.subplots(1, len(panels), figsize=(6.2 * len(panels), 0.62 * len(panels[0][1]) + 1.6),
+                             sharex=True)
+    for ax, (panel_title, rows) in zip(np.atleast_1d(axes), panels):
+        labels = [r[0] for r in rows]
+        y = np.arange(len(rows))[::-1]
+        for yi, (label, mean, lo, hi) in zip(y, rows):
+            color = ORANGE if label == highlight else BLUE
+            ax.barh(yi, mean, color=color, height=0.55)
+            ax.plot([lo, hi], [yi, yi], color=INK_2, linewidth=1.2)
+            ax.annotate(f"{mean:+.1f}", (max(hi, 0), yi), xytext=(5, 0), textcoords="offset points",
+                        va="center", fontsize=9, color=INK)
+        ax.axvline(0, color=INK_2, linewidth=1)
+        ax.set_yticks(y, labels)
+        ax.grid(axis="y", visible=False)
+        ax.set_title(panel_title, fontsize=11)
+        ax.set_xlabel(xlabel)
+    fig.suptitle(title, fontweight="bold")
+    fig.tight_layout()
+    return _save(fig, name)
+
+
+def plot_replay_outcomes(counts, name="13_replay_decisions.png"):
+    """counts: dict label -> number of decisions (e.g. no difference / helped / hurt)."""
+    total = sum(counts.values())
+    fig, ax = plt.subplots(figsize=(7.5, 3.2))
+    labels = list(counts)
+    y = np.arange(len(labels))[::-1]
+    colors = [NOT_PROVEN, BLUE, ORANGE]
+    for yi, label, color in zip(y, labels, colors):
+        n = counts[label]
+        ax.barh(yi, n, color=color, height=0.55)
+        ax.annotate(f"{n}  ({100 * n / total:.0f}%)", (n, yi), xytext=(5, 0), textcoords="offset points",
+                    va="center", fontsize=10, color=INK)
+    ax.set_yticks(y, labels)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(0, total * 1.18)
+    ax.set_xlabel("Number of decisions")
+    ax.set_title(f"Replay practice: what re-planning did at each of {total} decisions\n"
+                 "(same day replayed with and without re-planning, 150 practice days)", fontsize=11)
+    return _save(fig, name)
+
+
+def plot_grouped_bars(categories, series, ylabel, title, ax):
+    """series: dict name -> list of values (one per category). Draws on the given axis."""
+    x = np.arange(len(categories))
+    width = 0.8 / len(series)
+    for k, ((label, values), color) in enumerate(zip(series.items(), [BLUE, ORANGE, AQUA])):
+        xs = x - 0.4 + width * (k + 0.5)
+        ax.bar(xs, values, width=width - 0.03, color=color, label=label)
+        for xi, v in zip(xs, values):
+            below = v < -1e-9                      # label at the bar's end, outside the bar
+            ax.annotate(f"{v:.1f}", (xi, v), xytext=(0, -11 if below else 3), textcoords="offset points",
+                        ha="center", fontsize=8, color=INK)
+    ax.axhline(0, color=INK_2, linewidth=1)
+    ax.set_xticks(x, categories, rotation=0, fontsize=9)
+    ax.grid(axis="x", visible=False)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title, fontsize=11)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=len(series), fontsize=9)
+
+
+def plot_replan_exam(categories, minutes, replans, name="14_replan_exam.png"):
+    """Two separate charts side by side (never two y-scales on one chart)."""
+    fig, (left, right) = plt.subplots(1, 2, figsize=(13, 4.6))
+    plot_grouped_bars(categories, minutes, "Minutes compared with 'try all, keep the best'",
+                      "Driving time (0 = as good as try-all; below 0 = worse)", left)
+    plot_grouped_bars(categories, replans, "Re-plans per day", "Computing effort: re-plans per day", right)
+    fig.suptitle("Exam on 30 unseen days: deciding WHEN to re-plan", fontweight="bold")
+    fig.tight_layout()
+    return _save(fig, name)
+
+
+def plot_stats_forest(rows, name="15_statistical_tests.png"):
+    """
+    rows: list of (label, mean_saved, ci_low, ci_high, proven: bool).
+    Blue filled dot = proven (p < 0.05 after Holm); grey hollow dot = could be luck.
+    """
+    fig, ax = plt.subplots(figsize=(9.5, 0.5 * len(rows) + 1.6))
+    y = np.arange(len(rows))[::-1]
+    for yi, (label, mean, lo, hi, proven) in zip(y, rows):
+        color = BLUE if proven else NOT_PROVEN
+        ax.plot([lo, hi], [yi, yi], color=color, linewidth=2)
+        ax.scatter(mean, yi, s=70, color=color if proven else SURFACE, edgecolor=color, linewidth=2, zorder=3)
+        ax.annotate(f"{mean:+.1f}  {'proven' if proven else 'could be luck'}", (hi, yi), xytext=(6, 0),
+                    textcoords="offset points", va="center", fontsize=9, color=INK)
+    ax.axvline(0, color=INK_2, linewidth=1, linestyle="--")
+    ax.set_yticks(y, [r[0] for r in rows])
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(min(r[2] for r in rows) - 1, max(r[3] for r in rows) + 6)
+    ax.set_xlabel("Minutes saved by the first method (dot = average, line = 95% range)")
+    ax.set_title("Which claims are real? Wilcoxon test with Holm correction, same cities for both methods",
+                 fontsize=11)
+    ax.scatter([], [], s=70, color=BLUE, label="Proven (p < 0.05)")
+    ax.scatter([], [], s=70, color=SURFACE, edgecolor=NOT_PROVEN, linewidth=2, label="Could be luck")
+    ax.legend(loc="lower right", fontsize=9)
+    fig.text(0.01, -0.02, "Note: each 95% range is for one comparison on its own. The verdict uses the stricter Holm "
+             "correction for running many tests at once,\nso a range that just misses 0 can still be 'could be luck' "
+             "(e.g. warm vs cold ACO at 25 customers).", fontsize=8.5, color=INK_2, ha="left", va="top")
+    return _save(fig, name)

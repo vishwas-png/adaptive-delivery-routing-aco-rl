@@ -1,4 +1,88 @@
-# Results (mid-sem, PRELIMINARY, SIMULATED)
+# Results (SIMULATED)
+
+The **final (end-sem) results** come first. The original **mid-sem results** (10 cities, preliminary) are kept unchanged further down, so the change between the two evaluations stays visible. Every number is copied from `results/*.csv`. Significance tests are in `docs/STATS.md`. The simple-language story is in `docs/END_SEM_STORY.md`.
+
+---
+
+# End-sem results (final)
+
+"Proven" means p < 0.05 after Holm correction in the paired Wilcoxon signed-rank test (`docs/STATS.md`).
+
+## E1. Static routing, 50 cities (`results/static_raw_50.csv`)
+
+### 8 stops (true optimum from Held-Karp)
+| Method | Mean route (min) | Avg % above optimum | Worst % | Optimum found |
+|---|---|---|---|---|
+| Nearest-Neighbour | 69.67 ± 9.44 | 7.07% | 28.09% | 11 / 50 |
+| NN + 2-opt | 65.81 ± 8.75 | 0.99% | 7.35% | 38 / 50 |
+| ACO | 65.34 ± 8.65 | 0.26% | 5.01% | 44 / 50 |
+| ACO + 2-opt | 65.33 ± 8.66 | 0.24% | 5.01% | 47 / 50 |
+| Q-learning (20k episodes) | 65.16 ± 8.49 | 0.00% | 0.00% | 50 / 50 |
+
+### 20 stops
+| Method | Mean route (min) |
+|---|---|
+| Nearest-Neighbour | 109.07 ± 12.79 |
+| NN + 2-opt | 99.09 ± 8.65 |
+| ACO | 96.61 ± 7.96 |
+| ACO + 2-opt | 95.97 ± 7.67 |
+
+ACO vs NN + 2-opt, city by city: better in 30, tie in 6, worse in 14. **Proven:** ACO beats NN (12.45 min) and NN + 2-opt (2.48 min); ACO + 2-opt beats NN + 2-opt (3.12 min). **Not proven:** any difference between ACO, NN + 2-opt and Q-learning at 8 stops.
+
+## E2. One event (jam + new order), 50 cities (`results/dynamic_raw_50.csv`)
+| Strategy | 15 stops: total | saved | worse than no re-plan | 25 stops: total | saved | worse than no re-plan |
+|---|---|---|---|---|---|---|
+| no_replan | 104.27 | 0 | – | 152.10 | 0 | – |
+| reroute_roads_only | 100.69 | 3.58 | 0/50 | 149.51 | 2.59 | 0/50 |
+| nn_2opt | 100.28 | 3.98 | 6/50 | 151.07 | 1.03 | 19/50 |
+| aco_cold_30 | 100.16 | 4.10 | 6/50 | 149.63 | 2.47 | 12/50 |
+| aco_warm_30 | 99.83 | 4.43 | 3/50 | 148.59 | 3.50 | 5/50 |
+| best_of_all (try all, keep the best) | 99.39 | 4.88 | 0/50 | 147.81 | 4.29 | 0/50 |
+
+**Proven:** every method beats no re-plan at 15 stops; reroute, cold ACO and warm ACO do at 25 stops; warm ACO beats NN + 2-opt at 25 stops (2.48 min). **Not proven:** warm vs cold ACO (0.33 and 1.04 min; identical routes in 34/50 and 21/50 cities). This corrects the mid-sem headline.
+
+## E3. Perfect-judge check, 50 varied scenarios per size (`results/oracle_raw.csv`)
+| | 15 stops | 25 stops |
+|---|---|---|
+| no_replan | 108.70 | 164.21 |
+| always warm ACO | 105.75 | 162.41 |
+| best single strategy | 105.75 (warm ACO) | 161.81 (reroute roads) |
+| perfect judge = best_of_all | 104.80 | 160.70 |
+
+A learned strategy-picker could at best tie with best_of_all, so Stage 6 moved to the uncertain day.
+
+## E4. Uncertain day, 30 days per size (`results/day_summary.csv`)
+| Policy | 15 stops: driving | worse days | 25 stops: driving | worse days |
+|---|---|---|---|---|
+| never re-plan | 102.49 | – | 154.30 | – |
+| always NN + 2-opt | 102.42 | 7/30 | 157.68 | 15/30 |
+| always warm ACO | 101.47 | 8/30 | 154.22 | 10/30 |
+| always cold ACO | 101.59 | 9/30 | 153.76 | 11/30 |
+| best_of_all at every change | 100.29 | 2/30 | 152.34 | 1/30 |
+
+**Proven:** best_of_all beats never re-planning (2.21 and 1.96 min per day). No fixed single method is proven better than never re-planning.
+
+## E5. Deciding when to re-plan, 30 unseen days (`results/replan_rl_test.csv`, `results/replan_rollout_test.csv`)
+| Policy | 15 stops | 25 stops | Re-plans / day |
+|---|---|---|---|
+| never re-plan | 102.49 | 154.30 | 0 |
+| best_of_all at every change | 100.29 | 152.34 | 4.67 / 4.93 |
+| hand-written rule (big promise only) | 100.47 | 152.74 | 0.60 / 0.63 |
+| RL attempt 1: Q-learning on whole days | 101.14 | 153.30 | 2.13 / 2.07 |
+| **RL attempt 2: replay rule** | **100.28** | **152.45** | **3.00 / 2.93** |
+
+Replay practice (702 decisions, 150 practice days): re-planning made no difference in 639, helped in 43, hurt in 20. No rule differs significantly from best_of_all. The replay rule was trained on 15-stop days only.
+
+Figures: `12_day_strategies.png`, `13_replay_decisions.png`, `14_replan_exam.png`, `15_statistical_tests.png`, and the 50-city versions `05_*_50.png`, `06_*_50.png`, `09_*_50.png`, `10_*_50.png` (`python -m experiments.make_endsem_figures`).
+
+## End-sem limitations
+- Synthetic city; one van; no capacity or time windows; events noticed only at stops.
+- Uncertain-day results use 30 days per size (each day is slow to simulate), the others 50 cities.
+- Gains are a few minutes per round; the learned rule's benefit is fewer re-plans, not shorter driving.
+
+---
+
+# Mid-sem results (PRELIMINARY, 10 cities; kept for the record)
 
 Every number here is copied from `results/*.csv`, which the scripts in `experiments/` produce. Run `python main.py` to regenerate everything.
 All cities are synthetic (seeded). Times are simulated travel minutes.

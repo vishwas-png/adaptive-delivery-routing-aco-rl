@@ -544,3 +544,60 @@ The full details are in `docs/ERRORS_AND_PROBLEMS.md`.
 - Why a synthetic city? (Part 3A D2)
 
 **Practice tip:** say each slide aloud 3 times without reading, then do one full run with the team and a timer. Your total is about 3:15.
+
+
+---
+
+# PART 5: END-SEM (Stages 6–8): what changed and what you must know
+
+**First read `docs/END_SEM_STORY.md` from start to end.** It is the whole project in simple language and is the same for all four members. The guide may ask anyone about any slide. Parts 1–4 above describe the mid-sem state (10 cities). Where the numbers differ, the 50-city numbers below and in `docs/RESULTS.md` are the final ones.
+
+## 5.1 The five end-sem facts everyone must be able to say
+1. **ACO gives the best routes:** 12.5 min faster than Nearest-Neighbour and 2.5 min faster than NN + 2-opt at 20 stops, over 50 cities (proven).
+2. **Re-planning after a jam saves 2.5–4.4 min** (proven). Warm-starting ACO is **not proven** better than a fresh ACO; we corrected the mid-sem claim.
+3. **Perfect-judge check:** "try all methods, keep the fastest plan" already equals a perfect judge after a single event, so RL should not pick the method. That is why we built the uncertain day.
+4. **Uncertain day:** jams clear at unknown times. Re-planning with one fixed method is a gamble; "try all" saves about 2 min a day (proven).
+5. **RL decides *when* to re-plan** (27 situations). Learning from whole days failed (noise). Replay practice worked: it matches "try all" with about 40% fewer re-plans, and 91% of re-plan decisions make no difference. That is also why Deep RL was not needed.
+
+## 5.2 Member C: your part at end-sem (the biggest change)
+**The role of RL changed.** At mid-sem, Q-learning planned the route (state = where am I + which houses are done; 22 million states at 20 stops). At end-sem, RL is a **decision layer**: at each stop where something changed, it chooses **keep the plan** or **re-plan (try all)**.
+
+**The state: 3 facts, 27 situations** (`rl/replan_agent.py`, `state_of`):
+| Fact | Values | How it is measured |
+|---|---|---|
+| Stops left | few / some / many | share of today's stops still to visit (≤ 1/3, ≤ 2/3, more) |
+| Promise | none / small / big | how much faster a quick NN + 2-opt re-plan would be right now (≤ 0, ≤ 2%, more) |
+| Jam age | no jam / new / old | age of the newest jam (new = under 10% of the morning plan's length) |
+
+**Attempt 1 (failed): Q-learning on whole days** (`experiments/run_replan_rl.py`). Reward = minus the minutes driven until the next decision, scaled by the morning plan length. 150 practice days × 4 passes. Result on 30 unseen days: 101.14 and 153.30 min, about 1 min worse than "try all". **Why:** two days differ by 20–30 min; one decision changes a day by about 1 min. The learning signal is buried in noise (the "two different patients" example).
+
+**Attempt 2 (worked): replay practice** (`experiments/run_replan_rollout.py`). For each decision of a practice day, replay the same day with "keep" at that decision only. Difference = exact value of re-planning there (the "same patient twice" example; the idea is *rollout*, Bertsekas 1997). 702 decisions: 639 no difference, 43 helped, 20 hurt. Rule: re-plan in a situation if, on average, it helped there. It learned to **keep the plan when a jam has just started**.
+
+**Final test:** replay rule 100.28 / 152.45 min vs "try all" 100.29 / 152.34, with 3.0 instead of 4.7–4.9 re-plans a day. Trained on 15 stops only, it works at 25.
+
+**Why no Deep RL:** read `END_SEM_STORY.md` Part 6 until you can say the three reasons without notes: (1) ACO is already near the best as a route planner; (2) the 27-row table works at any size; (3) replay measured that 91% of decisions make no difference, so a bigger model has almost nothing to find.
+
+## 5.3 Extra viva questions for Member C
+- *Is this still reinforcement learning?* Yes. The agent learns a policy (situation → action) from experience in a simulated environment. Attempt 1 is classic Q-learning; attempt 2 is rollout-based policy improvement, which Bertsekas presents as part of RL.
+- *Isn't replay cheating?* Only in practice, inside the simulator. In the test the agent sees only the 3 present facts.
+- *Your RL didn't beat "try all". So what did it achieve?* Same driving time with about 40% fewer re-plans, and it transfers to bigger cities. It also explained why the gain is small, which is a result in itself.
+- *Why gamma = 1?* A day always ends, and we care about total minutes, not about soon versus late.
+
+## 5.4 Your slides in the END-SEM presentation (`docs/presentation/End_Sem_Presentation.pptx`)
+Full script for every slide: `docs/presentation/END_SEM_SPEAKER_SCRIPT.md`.
+
+### Slide 10: Learning When to Re-plan (1:00)
+Attempt one: normal Q-learning on 600 practice days. It failed: it lost about 1 minute a day. The reason is noise. Two different days differ by 20 to 30 minutes because of the city and the jams, but one decision changes a day by about 1 minute. It is like judging a medicine by comparing two different patients. Attempt two: replay practice. We play the same day twice, once re-planning at a decision and once keeping the plan, with everything else the same. The difference is exactly what that decision was worth. Like testing on the same patient. Over 702 decisions, re-planning made no difference 639 times, helped 43 times and hurt 20 times. The agent learned to keep the plan mainly when a jam has just started, because a new jam may clear soon.
+
+- Isn't replay cheating, since the future is known? (A: only during practice. In the final test the agent sees only the present: stops left, promise and jam age.)
+- Why did attempt 1 fail? (A: the effect of one decision, about 1 minute, was hidden by the 20-30 minute difference between days.)
+
+### Slide 11: Final Test on 30 Unseen Days (0:45)
+This is the final exam: 30 days the agent never saw, at 15 stops and also at 25 stops, although it practised only on 15. The learned rule drives 100.28 minutes, against 100.29 for 'try all, keep the best'. At 25 stops: 152.45 against 152.34. So it matches the best simple rule. But it re-plans only about 3 times a day instead of almost 5: about 40 percent less computing. The rule from attempt one and a hand-written rule both drive more. Honest conclusion: the learned rule does not save more driving time. It saves the same time with less work, and it works on bigger cities without retraining.
+
+- So RL did not beat the simple rule? (A: correct. It equals it with fewer re-plans. The replay showed why: 91 percent of decisions make no difference, so there is little left to gain.)
+
+### Slide 13: Why We Did Not Use Deep RL (0:55)
+At mid-sem we planned Deep RL, a neural network in place of the table. Our results removed the reason. First, as a route planner, RL would compete with ACO, which is already within 0.26 percent of the best on small cities. Second, as a decision layer, our 27-situation table already works at any city size; it moved from 15 to 25 stops without retraining. Third, and most important, the replay measured how much there is to gain: 91 percent of decisions make no difference, and the table already matches the best rule. A bigger model has almost nothing left to find. Deep RL would also need a GPU, many training runs to test it fairly, and it is hard to explain. So this was a decision based on measurements, not a guess.
+
+- Then is Deep RL useless for routing? (A: no. With 100 or more stops, or many vehicles, a trained network could plan faster than ACO. That is in our future work.)

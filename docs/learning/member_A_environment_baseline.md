@@ -537,3 +537,49 @@ The full details are in `docs/ERRORS_AND_PROBLEMS.md`.
 - Why is TSP hard? (n! orders; 20 stops about 2.4 x 10^18)
 
 **Practice tip:** say each slide aloud 3 times without reading, then do one full run with the team and a timer. Your total is about 3:15.
+
+
+---
+
+# PART 5: END-SEM (Stages 6–8): what changed and what you must know
+
+**First read `docs/END_SEM_STORY.md` from start to end.** It is the whole project in simple language and is the same for all four members. The guide may ask anyone about any slide. Parts 1–4 above describe the mid-sem state (10 cities). Where the numbers differ, the 50-city numbers below and in `docs/RESULTS.md` are the final ones.
+
+## 5.1 The five end-sem facts everyone must be able to say
+1. **ACO gives the best routes:** 12.5 min faster than Nearest-Neighbour and 2.5 min faster than NN + 2-opt at 20 stops, over 50 cities (proven).
+2. **Re-planning after a jam saves 2.5–4.4 min** (proven). Warm-starting ACO is **not proven** better than a fresh ACO; we corrected the mid-sem claim.
+3. **Perfect-judge check:** "try all methods, keep the fastest plan" already equals a perfect judge after a single event, so RL should not pick the method. That is why we built the uncertain day.
+4. **Uncertain day:** jams clear at unknown times. Re-planning with one fixed method is a gamble; "try all" saves about 2 min a day (proven).
+5. **RL decides *when* to re-plan** (27 situations). Learning from whole days failed (noise). Replay practice worked: it matches "try all" with about 40% fewer re-plans, and 91% of re-plan decisions make no difference. That is also why Deep RL was not needed.
+
+## 5.2 Member A: your part at end-sem
+- **Your experiments were repeated on 50 cities** (`python -m experiments.run_static 50` → `results/static_raw_50.csv`). New numbers at 8 stops: NN 7.07% above the optimum (found it in 11/50 cities), NN + 2-opt 0.99% (38/50), ACO 0.26% (44/50), ACO + 2-opt 0.24% (47/50), Q-learning 0% (50/50). At 20 stops: NN 109.07, NN + 2-opt 99.09, ACO 96.61, ACO + 2-opt 95.97 min.
+- **Why the numbers moved from mid-sem:** different cities (seeds 0–49 instead of 0–9). The story is the same; the averages are now more trustworthy.
+- **Your exact solver became even more important.** The "perfect judge" in the end-sem work is the same idea as Held–Karp: measure the best possible result first, before building something to reach it.
+- **Your simple methods live on in "try all":** NN + 2-opt is one of the methods "try all" runs at every re-plan, and it is the "quick re-plan" whose promise the RL agent looks at (fact 2 of its 3 facts).
+- **The 4-house street example** in `END_SEM_STORY.md` Part 1 is yours to present (slide 2). Practise it with your hands: shop in the middle, A at +1, B at −2, C at +4, D at −5.
+
+## 5.3 Extra viva questions for Member A
+- *Why are the 50-city numbers different from mid-sem?* Different random cities; 50 is a bigger, more reliable sample. The ranking of the methods did not change.
+- *Is ACO really better than 2-opt at 8 stops?* Not proven: both are within 1% of the optimum and the test says the difference could be luck. At 20 stops ACO is proven better.
+- *Why does the uncertain day use only 30 days?* Each day runs ACO many times and takes seconds; 30 days per size was enough for the main result to be proven.
+
+## 5.4 Your slides in the END-SEM presentation (`docs/presentation/End_Sem_Presentation.pptx`)
+Full script for every slide: `docs/presentation/END_SEM_SPEAKER_SCRIPT.md`.
+
+### Slide 1: Title (0:30)
+Good morning. We are presenting the final evaluation of our B.Tech project, Adaptive Route Planning for Dynamic Delivery Systems using Ant Colony Optimization and Reinforcement Learning, under the guidance of [Supervisor]. Each member says one line: name and the part they built. A: the city simulator and the simple methods. B: Ant Colony Optimization. C: the learning (RL) part. D: the changing-day simulator, the experiments and the statistics.
+
+### Slide 2: Introduction and Problem (1:20)
+Think of a delivery rider who leaves the shop with parcels for 4 houses on one long street: A is 1 minute to the right of the shop, B 2 minutes to the left, C 4 minutes to the right and D 5 minutes to the left. The rider must visit every house once and come back. The order matters. Going Shop, A, B, C, D, Shop zig-zags left and right and takes 24 minutes. Going Shop, A, C, B, D, Shop takes 18 minutes. With 4 houses there are only 24 orders, so we could try them all. With 15 houses there are about 1.3 trillion orders, so trying all of them is impossible. That is the first problem: choosing a good order fast. The second problem is that the day changes. A traffic jam appears on the road ahead, or a new order comes in while the rider is already driving. The plan made in the morning may no longer be good. Google Maps answers 'fastest way from A to B'. Our question is different: in what order should many stops be visited, and should the plan be changed when the road changes?
+
+- Why not just use Google Maps? (A: it finds the fastest road between two points. It does not choose the order of 15 stops. We use the same idea, Dijkstra, inside our system to build the travel-time table.)
+- Is the data real? (A: no, it is a simulated city with a fixed random seed, so every experiment can be repeated exactly. Real maps are future work.)
+
+### Slide 3: Objectives (0:40)
+We had six objectives. One, build a simulated city where we control the traffic. Two, build simple methods to compare against, plus an exact solver that gives the true best answer for small cases. Three, build Ant Colony Optimization. Four, build a learning agent with Q-learning. Five, make the system re-plan when a jam or a new order appears. Six, the end-semester objective: combine learning with ACO, and prove every claim with statistical tests on many cities, not just a few. All six are complete.
+
+### Slide 7: Results I: Planning the Route (0:45)
+Results on 50 different cities. At mid-sem we had only 10. On 20-stop cities, Nearest-Neighbour, which always goes to the closest house, takes 109.1 minutes on average. Adding 2-opt brings it to 99.1. ACO gives 96.6, and ACO plus 2-opt 96.0. So ACO is 12.5 minutes faster than Nearest-Neighbour and 2.5 minutes faster than Nearest-Neighbour with 2-opt, and both differences passed the statistical test. On small 8-stop cities, ACO is only 0.26 percent above the true best. Q-learning found the true best on all 50 small cities, but its table would need 22 million rows at 20 stops, so it cannot be used as a route planner.
+
+- Is 2.5 minutes important? (A: for one van, a little. For a fleet doing many rounds a day, it adds up. And it is proven, not luck.)

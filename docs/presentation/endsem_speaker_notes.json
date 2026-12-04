@@ -1,0 +1,210 @@
+[
+  {
+    "slide": 1,
+    "title": "Title",
+    "presenters": [
+      "A"
+    ],
+    "time": "0:30",
+    "script": "Good morning. We are presenting the final evaluation of our B.Tech project, Adaptive Route Planning for Dynamic Delivery Systems using Ant Colony Optimization and Reinforcement Learning, under the guidance of [Supervisor]. Each member says one line: name and the part they built. A: the city simulator and the simple methods. B: Ant Colony Optimization. C: the learning (RL) part. D: the changing-day simulator, the experiments and the statistics.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 0 (who built what)",
+    "questions": []
+  },
+  {
+    "slide": 2,
+    "title": "Introduction and Problem",
+    "presenters": [
+      "A"
+    ],
+    "time": "1:20",
+    "script": "Think of a delivery rider who leaves the shop with parcels for 4 houses on one long street: A is 1 minute to the right of the shop, B 2 minutes to the left, C 4 minutes to the right and D 5 minutes to the left. The rider must visit every house once and come back. The order matters. Going Shop, A, B, C, D, Shop zig-zags left and right and takes 24 minutes. Going Shop, A, C, B, D, Shop takes 18 minutes. With 4 houses there are only 24 orders, so we could try them all. With 15 houses there are about 1.3 trillion orders, so trying all of them is impossible. That is the first problem: choosing a good order fast. The second problem is that the day changes. A traffic jam appears on the road ahead, or a new order comes in while the rider is already driving. The plan made in the morning may no longer be good. Google Maps answers 'fastest way from A to B'. Our question is different: in what order should many stops be visited, and should the plan be changed when the road changes?",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 1 (the 4-house example)",
+    "questions": [
+      "Why not just use Google Maps? (A: it finds the fastest road between two points. It does not choose the order of 15 stops. We use the same idea, Dijkstra, inside our system to build the travel-time table.)",
+      "Is the data real? (A: no, it is a simulated city with a fixed random seed, so every experiment can be repeated exactly. Real maps are future work.)"
+    ]
+  },
+  {
+    "slide": 3,
+    "title": "Objectives",
+    "presenters": [
+      "A"
+    ],
+    "time": "0:40",
+    "script": "We had six objectives. One, build a simulated city where we control the traffic. Two, build simple methods to compare against, plus an exact solver that gives the true best answer for small cases. Three, build Ant Colony Optimization. Four, build a learning agent with Q-learning. Five, make the system re-plan when a jam or a new order appears. Six, the end-semester objective: combine learning with ACO, and prove every claim with statistical tests on many cities, not just a few. All six are complete.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 3 (stage table)",
+    "questions": []
+  },
+  {
+    "slide": 4,
+    "title": "Literature Survey",
+    "presenters": [
+      "B"
+    ],
+    "time": "1:05",
+    "script": "This slide shows the existing work we built on. Dantzig and Ramser defined the delivery-truck problem in 1959. Croes gave 2-opt, which removes crossings in a route. Dorigo's Ant System is the basis of our ACO: many virtual ants build routes and leave 'pheromone', a memory of good roads. Guntsch and Middendorf showed that after a change you can reuse the old pheromone; that is our warm start. Watkins gave Q-learning. Deep RL papers like Kool's reach near-best routes, but need GPUs and long training. Two works we added after mid-sem: Bertsekas's rollout idea, which means trying a decision both ways on the same simulated future and comparing, and Demsar and Holm, which tell us how to test whether one algorithm is really better than another. The gap we fill: one simple, repeatable comparison of all these ideas on the same changing city, with honest statistics.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 2 (existing solutions and papers)",
+    "questions": [
+      "Is your method new? (A: no new algorithm is claimed. Our contribution is a careful, repeatable comparison and the finding of WHERE learning actually helps.)",
+      "Why ACO and not a genetic algorithm? (A: ACO keeps a memory, the pheromone, that can be reused after a change. That fits a changing day.)"
+    ]
+  },
+  {
+    "slide": 5,
+    "title": "Project Journey: What Led to What",
+    "presenters": [
+      "D"
+    ],
+    "time": "1:05",
+    "script": "This is the story of the project in one picture. Stages 1 to 3: the city, the simple methods and the exact solver. Stage 4: ACO gave the best routes. Stage 5: the van re-plans after a jam and a new order. At mid-sem the plan was to make RL pick the best re-planning method. Before building it, we did a check: if a perfect judge picked the best method every time, how much would we gain? We found that simply trying all methods and keeping the fastest plan already equals the perfect judge. So learning had nothing to add there. That is why, in Stage 6, we built a harder day where jams clear after an unknown time, and asked RL a question that has no easy answer: should we re-plan now, or wait? Stage 7 was proving everything with 50 cities and statistical tests. Stage 8 is this final system, report and demo.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 4 (after mid-sem) and Part 5",
+    "questions": [
+      "Why did you change the plan after mid-sem? (A: a measurement showed the original plan could not beat a simple rule. Building it anyway would have wasted the time.)"
+    ]
+  },
+  {
+    "slide": 6,
+    "title": "Methodology: The Final System",
+    "presenters": [
+      "D"
+    ],
+    "time": "0:50",
+    "script": "This is how the final system works. The city gives a travel-time table through Dijkstra. ACO makes the morning plan. The van drives. At every stop, the van checks: did anything change? A jam started, a jam cleared, or a new order arrived. If yes, the RL decision layer looks at three simple facts: how many stops are left, how much a quick re-plan promises to save, and how new the jam is. These three facts make only 27 situations. For each situation the agent has learned one answer: keep the plan, or re-plan. Re-plan means: run ACO, 2-opt and the other methods, and keep the fastest plan. So ACO plans the route, and RL decides when ACO should run.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 4.3; report Sections 3.9-3.10",
+    "questions": [
+      "Why only 27 situations? (A: the mid-sem Q-table needed 22 million rows at 20 stops. Three simple facts give 27 rows at any city size, so a plain table is enough and easy to explain.)"
+    ]
+  },
+  {
+    "slide": 7,
+    "title": "Results I: Planning the Route",
+    "presenters": [
+      "A"
+    ],
+    "time": "0:45",
+    "script": "Results on 50 different cities. At mid-sem we had only 10. On 20-stop cities, Nearest-Neighbour, which always goes to the closest house, takes 109.1 minutes on average. Adding 2-opt brings it to 99.1. ACO gives 96.6, and ACO plus 2-opt 96.0. So ACO is 12.5 minutes faster than Nearest-Neighbour and 2.5 minutes faster than Nearest-Neighbour with 2-opt, and both differences passed the statistical test. On small 8-stop cities, ACO is only 0.26 percent above the true best. Q-learning found the true best on all 50 small cities, but its table would need 22 million rows at 20 stops, so it cannot be used as a route planner.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 3 (Stages 3-4); docs/RESULTS.md 50-city tables",
+    "questions": [
+      "Is 2.5 minutes important? (A: for one van, a little. For a fleet doing many rounds a day, it adds up. And it is proven, not luck.)"
+    ]
+  },
+  {
+    "slide": 8,
+    "title": "Results II: Re-planning After a Jam",
+    "presenters": [
+      "B"
+    ],
+    "time": "1:00",
+    "script": "Now a jam and a new order appear after a few deliveries. On 15-stop cities, keeping the old plan takes 104.3 minutes. Every re-planning method saves time, warm ACO the most among single methods: 4.4 minutes. At mid-sem we said warm-starting ACO with old pheromone looked better than starting fresh. With 50 cities, the extra gain is only 0.3 minutes and the test says it could be luck, so we have corrected that claim. On the right is the perfect-judge check. A perfect judge that always picks the best method gains about 1 to 1.7 minutes over always using warm ACO. But 'try all, keep the best' gets exactly the same result, because after the jam the costs are fully known. That told us RL should not choose the method; it should decide when to re-plan.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 4.1 (perfect-judge check); report Tables 4.6-4.8",
+    "questions": [
+      "So was warm start useless? (A: it never hurt on average and was proven better than Nearest-Neighbour+2-opt at 25 stops. Its advantage over a fresh ACO is just not proven.)"
+    ]
+  },
+  {
+    "slide": 9,
+    "title": "The Uncertain Day",
+    "presenters": [
+      "D"
+    ],
+    "time": "0:50",
+    "script": "So we built a full working day. One to three jams appear, and each one clears after a time the van does not know. One to three new orders arrive during the day. Every policy faces exactly the same day, so the comparison is fair. The chart shows minutes saved per day compared with never re-planning, over 30 days. Always re-planning with one fixed method is a gamble: on average it is about equal to never re-planning, and it loses on 7 to 15 of the 30 days, because the van detours around a jam that clears soon after. Only 'try all, keep the best' saves time reliably, about 2 minutes a day, and the test confirms it.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 4.2; report Table 4.9, Figure 4.13",
+    "questions": [
+      "Why does re-planning sometimes lose? (A: the van changes its route to avoid a jam. If the jam clears a few minutes later, the detour was for nothing.)"
+    ]
+  },
+  {
+    "slide": 10,
+    "title": "Learning When to Re-plan",
+    "presenters": [
+      "C"
+    ],
+    "time": "1:00",
+    "script": "Attempt one: normal Q-learning on 600 practice days. It failed: it lost about 1 minute a day. The reason is noise. Two different days differ by 20 to 30 minutes because of the city and the jams, but one decision changes a day by about 1 minute. It is like judging a medicine by comparing two different patients. Attempt two: replay practice. We play the same day twice, once re-planning at a decision and once keeping the plan, with everything else the same. The difference is exactly what that decision was worth. Like testing on the same patient. Over 702 decisions, re-planning made no difference 639 times, helped 43 times and hurt 20 times. The agent learned to keep the plan mainly when a jam has just started, because a new jam may clear soon.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 4.3-4.4; report Section 4.1.8, Figure 4.14",
+    "questions": [
+      "Isn't replay cheating, since the future is known? (A: only during practice. In the final test the agent sees only the present: stops left, promise and jam age.)",
+      "Why did attempt 1 fail? (A: the effect of one decision, about 1 minute, was hidden by the 20-30 minute difference between days.)"
+    ]
+  },
+  {
+    "slide": 11,
+    "title": "Final Test on 30 Unseen Days",
+    "presenters": [
+      "C"
+    ],
+    "time": "0:45",
+    "script": "This is the final exam: 30 days the agent never saw, at 15 stops and also at 25 stops, although it practised only on 15. The learned rule drives 100.28 minutes, against 100.29 for 'try all, keep the best'. At 25 stops: 152.45 against 152.34. So it matches the best simple rule. But it re-plans only about 3 times a day instead of almost 5: about 40 percent less computing. The rule from attempt one and a hand-written rule both drive more. Honest conclusion: the learned rule does not save more driving time. It saves the same time with less work, and it works on bigger cities without retraining.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 5 (final results); report Table 4.10",
+    "questions": [
+      "So RL did not beat the simple rule? (A: correct. It equals it with fewer re-plans. The replay showed why: 91 percent of decisions make no difference, so there is little left to gain.)"
+    ]
+  },
+  {
+    "slide": 12,
+    "title": "Proving It: Statistical Testing",
+    "presenters": [
+      "D"
+    ],
+    "time": "0:50",
+    "script": "Why statistics? With 8 days, our first run said re-planning hurts. With 30 days, the opposite was true. Small samples can lie. So for every claim we used the Wilcoxon signed-rank test: it compares two methods city by city and asks, could this difference be luck? Because we made 45 comparisons, some would look good by chance, so we used the Holm correction, which makes the test stricter when there are many comparisons. In the chart, a filled dot means proven, a grey dot means could be luck. Proven: ACO beats the simple methods, re-planning beats not re-planning, and 'try all' beats never re-planning on the uncertain day. Not proven: warm versus fresh ACO, and any learned rule versus 'try all'.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 4.5; docs/STATS.md",
+    "questions": [
+      "Why not a t-test? (A: our differences have outliers and many exact ties; Wilcoxon does not assume a normal distribution, and Demsar recommends it for comparing algorithms.)",
+      "What is a p-value in simple words? (A: the chance of seeing a difference this big if the two methods were actually equal. Below 5 percent, after correction, we call it proven.)"
+    ]
+  },
+  {
+    "slide": 13,
+    "title": "Why We Did Not Use Deep RL",
+    "presenters": [
+      "C"
+    ],
+    "time": "0:55",
+    "script": "At mid-sem we planned Deep RL, a neural network in place of the table. Our results removed the reason. First, as a route planner, RL would compete with ACO, which is already within 0.26 percent of the best on small cities. Second, as a decision layer, our 27-situation table already works at any city size; it moved from 15 to 25 stops without retraining. Third, and most important, the replay measured how much there is to gain: 91 percent of decisions make no difference, and the table already matches the best rule. A bigger model has almost nothing left to find. Deep RL would also need a GPU, many training runs to test it fairly, and it is hard to explain. So this was a decision based on measurements, not a guess.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 6 (why no deep RL); report Section 4.1.10",
+    "questions": [
+      "Then is Deep RL useless for routing? (A: no. With 100 or more stops, or many vehicles, a trained network could plan faster than ACO. That is in our future work.)"
+    ]
+  },
+  {
+    "slide": 14,
+    "title": "Conclusion and Future Scope",
+    "presenters": [
+      "B"
+    ],
+    "time": "0:50",
+    "script": "To conclude. ACO gives the best routes, proven on 50 cities. Re-planning after a change saves 2.5 to 4.4 minutes per round, proven. When the future is uncertain, re-planning with one fixed method is a gamble, and trying all methods and keeping the best is the safe choice. RL is most useful not as a route planner but as a decision maker about when to re-plan; learned by replay, it matches the best rule with 40 percent fewer re-plans. The main lesson: measure before you build, and test before you claim. Future scope: real maps from OpenStreetMap, many vans with capacity and time windows, reacting in the middle of a road, and Deep RL for very large cities. Thank you.",
+    "handover": "",
+    "backing": "END_SEM_STORY.md Part 7 (future scope)",
+    "questions": [
+      "What would you do with 6 more months? (A: real road data and several vans. Then the question 'which van takes the new order' gives the learning part much more to decide.)"
+    ]
+  },
+  {
+    "slide": 15,
+    "title": "References",
+    "presenters": [
+      "B"
+    ],
+    "time": "0:15",
+    "script": "These are the main references. The full list of 31 IEEE references is in the report. We are happy to take questions, and we can run the live demo.",
+    "handover": "",
+    "backing": "Report references",
+    "questions": []
+  }
+]

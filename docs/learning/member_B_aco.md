@@ -525,3 +525,51 @@ The full details are in `docs/ERRORS_AND_PROBLEMS.md`.
 - How will RL and ACO be combined? (learned values initialise or bias pheromone, Ant-Q style; to be designed in stage 6)
 
 **Practice tip:** say each slide aloud 3 times without reading, then do one full run with the team and a timer. Your total is about 3:15.
+
+
+---
+
+# PART 5: END-SEM (Stages 6–8): what changed and what you must know
+
+**First read `docs/END_SEM_STORY.md` from start to end.** It is the whole project in simple language and is the same for all four members. The guide may ask anyone about any slide. Parts 1–4 above describe the mid-sem state (10 cities). Where the numbers differ, the 50-city numbers below and in `docs/RESULTS.md` are the final ones.
+
+## 5.1 The five end-sem facts everyone must be able to say
+1. **ACO gives the best routes:** 12.5 min faster than Nearest-Neighbour and 2.5 min faster than NN + 2-opt at 20 stops, over 50 cities (proven).
+2. **Re-planning after a jam saves 2.5–4.4 min** (proven). Warm-starting ACO is **not proven** better than a fresh ACO; we corrected the mid-sem claim.
+3. **Perfect-judge check:** "try all methods, keep the fastest plan" already equals a perfect judge after a single event, so RL should not pick the method. That is why we built the uncertain day.
+4. **Uncertain day:** jams clear at unknown times. Re-planning with one fixed method is a gamble; "try all" saves about 2 min a day (proven).
+5. **RL decides *when* to re-plan** (27 situations). Learning from whole days failed (noise). Replay practice worked: it matches "try all" with about 40% fewer re-plans, and 91% of re-plan decisions make no difference. That is also why Deep RL was not needed.
+
+## 5.2 Member B: your part at end-sem
+- **ACO stays the route planner** of the final system. It makes the morning plan and is two of the methods inside "try all" (warm and fresh).
+- **The warm-start claim was corrected.** Over 50 cities, warm ACO vs fresh ACO gives 0.33 min (15 stops) and 1.04 min (25 stops) extra saving, with the identical route in 34/50 and 21/50 cities. The Wilcoxon test with Holm correction says it could be luck (p_Holm = 0.48 and 0.15). Say it like this: *"Warm start never hurt on average and was proven better than NN + 2-opt at 25 stops, but its edge over a fresh ACO is not proven."*
+- **"Try all, keep the best" (`best_of_all`)** runs every re-planning method and keeps the plan with the lowest remaining time. After a single event the traffic does not change again, so the fastest plan can simply be calculated.
+- **The perfect-judge check** (`experiments/oracle_check.py`, 50 varied scenarios per size): a judge who always picks the best method beats always-warm-ACO by 0.96 min (15 stops) and 1.71 min (25 stops), and "try all" equals the judge exactly. That one measurement changed the plan for Stage 6 (see `END_SEM_STORY.md` Part 4.1).
+- With varied jams, warm ACO was not even the best single method at 25 stops (rerouting roads was 0.6 min better on average).
+
+## 5.3 Extra viva questions for Member B
+- *If warm start is not proven, why keep it?* It is free (same 30 iterations), it never hurt on average, and it is one of the candidates in "try all". The honest result is useful too.
+- *Why not let RL choose the ACO method?* We measured it: the best possible chooser equals "try all", so there was nothing to learn.
+- *How long does "try all" take?* About 0.6 s per re-plan at 15 stops and about 1 s at 25 stops on our laptop; ACO is most of that time.
+
+## 5.4 Your slides in the END-SEM presentation (`docs/presentation/End_Sem_Presentation.pptx`)
+Full script for every slide: `docs/presentation/END_SEM_SPEAKER_SCRIPT.md`.
+
+### Slide 4: Literature Survey (1:05)
+This slide shows the existing work we built on. Dantzig and Ramser defined the delivery-truck problem in 1959. Croes gave 2-opt, which removes crossings in a route. Dorigo's Ant System is the basis of our ACO: many virtual ants build routes and leave 'pheromone', a memory of good roads. Guntsch and Middendorf showed that after a change you can reuse the old pheromone; that is our warm start. Watkins gave Q-learning. Deep RL papers like Kool's reach near-best routes, but need GPUs and long training. Two works we added after mid-sem: Bertsekas's rollout idea, which means trying a decision both ways on the same simulated future and comparing, and Demsar and Holm, which tell us how to test whether one algorithm is really better than another. The gap we fill: one simple, repeatable comparison of all these ideas on the same changing city, with honest statistics.
+
+- Is your method new? (A: no new algorithm is claimed. Our contribution is a careful, repeatable comparison and the finding of WHERE learning actually helps.)
+- Why ACO and not a genetic algorithm? (A: ACO keeps a memory, the pheromone, that can be reused after a change. That fits a changing day.)
+
+### Slide 8: Results II: Re-planning After a Jam (1:00)
+Now a jam and a new order appear after a few deliveries. On 15-stop cities, keeping the old plan takes 104.3 minutes. Every re-planning method saves time, warm ACO the most among single methods: 4.4 minutes. At mid-sem we said warm-starting ACO with old pheromone looked better than starting fresh. With 50 cities, the extra gain is only 0.3 minutes and the test says it could be luck, so we have corrected that claim. On the right is the perfect-judge check. A perfect judge that always picks the best method gains about 1 to 1.7 minutes over always using warm ACO. But 'try all, keep the best' gets exactly the same result, because after the jam the costs are fully known. That told us RL should not choose the method; it should decide when to re-plan.
+
+- So was warm start useless? (A: it never hurt on average and was proven better than Nearest-Neighbour+2-opt at 25 stops. Its advantage over a fresh ACO is just not proven.)
+
+### Slide 14: Conclusion and Future Scope (0:50)
+To conclude. ACO gives the best routes, proven on 50 cities. Re-planning after a change saves 2.5 to 4.4 minutes per round, proven. When the future is uncertain, re-planning with one fixed method is a gamble, and trying all methods and keeping the best is the safe choice. RL is most useful not as a route planner but as a decision maker about when to re-plan; learned by replay, it matches the best rule with 40 percent fewer re-plans. The main lesson: measure before you build, and test before you claim. Future scope: real maps from OpenStreetMap, many vans with capacity and time windows, reacting in the middle of a road, and Deep RL for very large cities. Thank you.
+
+- What would you do with 6 more months? (A: real road data and several vans. Then the question 'which van takes the new order' gives the learning part much more to decide.)
+
+### Slide 15: References (0:15)
+These are the main references. The full list of 31 IEEE references is in the report. We are happy to take questions, and we can run the live demo.
