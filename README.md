@@ -19,6 +19,7 @@ uv venv --python 3.12 .venv && source .venv/bin/activate   # or: python3.12 -m v
 uv pip install -r requirements.txt                          # or: pip install -r requirements.txt
 python -m pytest -q        # 12 tests, ~30 s
 python demo.py             # live demo, 30-60 s (python demo.py --no-day: mid-sem part only, ~2 s)
+python show_results.py     # all FINAL results on one screen, ~2 s (re-runs nothing)
 python main.py             # mid-sem experiments + figures (10 cities), ~5 min
 ```
 Windows: `python -m venv .venv-win`, then `.venv-win\Scripts\activate`, then `pip install -r requirements.txt` (see also `docs/MACOS_SETUP.md`).
